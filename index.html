@@ -88,6 +88,33 @@ canvas.swap{animation:fade .22s ease-out}
 #list .row:nth-child(-n+3) .n{background:var(--a,#d9782a);color:#fff}
 .light #list .n{background:#0000000f}.light #list .tk{color:var(--a)}
 </style>
+<style>
+#calc{border:1px solid color-mix(in srgb,var(--a,#d9782a) 40%,transparent)!important;border-radius:20px!important;padding:16px!important;background-image:linear-gradient(180deg,color-mix(in srgb,var(--a,#d9782a) 12%,transparent),transparent 180px)}
+#calc h4{font-size:19px;text-align:center;margin:0 0 4px}#calc>p{font-size:12px;text-align:center;opacity:.7;margin:0 0 12px}
+#calc .gh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--a,#d9782a);margin:14px 0 8px}
+#calc .gh:after{content:'';flex:1;height:1px;background:color-mix(in srgb,var(--a,#d9782a) 30%,transparent)}
+#calc .gw{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;direction:ltr}
+#calc .vb{min-height:36px;padding:4px;border-radius:10px;border:1px solid #8884;background:#8881;color:inherit;font:700 12px system-ui;cursor:pointer;transition:.15s}
+#calc .vb[aria-pressed=true]{background:var(--a,#d9782a);border-color:var(--a,#d9782a);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--a,#d9782a) 45%,transparent)}
+#calc .vb:active{transform:scale(.95)}
+#calc .pidl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;margin:16px 0 10px}
+#calc #pid{flex:1;max-width:180px;min-height:40px;border-radius:10px;border:1px solid #8885;background:#8881;color:inherit;text-align:center;font:700 16px system-ui}
+#calc .cmd{font:700 15px monospace;margin:12px 0 4px;padding:12px;border-radius:12px;border:1px dashed var(--a,#d9782a);background:#0003;overflow-wrap:anywhere}
+</style>
+<style>
+#vm{width:min(360px,92vw);max-height:80dvh;padding:0;border:2px solid var(--a,#d9782a);border-radius:22px;background:#140b08;color:#fff3e6;direction:rtl;overflow:hidden;box-shadow:0 0 32px color-mix(in srgb,var(--a,#d9782a) 45%,transparent)}
+#vm[open]{display:flex;flex-direction:column}#vm::backdrop{background:#000b}
+#vm header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:17px;border-bottom:1px solid color-mix(in srgb,var(--a,#d9782a) 40%,transparent)}
+#vm header button{width:34px;height:34px;border-radius:50%;border:1px solid var(--a,#d9782a);background:none;color:inherit}
+#vm>div{overflow:auto;padding:10px}
+#vm .it{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-bottom:7px;padding:11px 14px;border-radius:12px;border:1px solid #8884;background:#8881;color:inherit;font:600 14px/1.6 system-ui;text-align:right}
+#vm .it i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #8888}
+#vm .it.on{border-color:var(--a,#d9782a);background:color-mix(in srgb,var(--a,#d9782a) 20%,transparent)}
+#vm .it.on i{border-color:var(--a,#d9782a);background:var(--a,#d9782a)}
+#calc .pick{display:flex;justify-content:space-between;gap:8px;width:100%;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--a,#d9782a);background:#8881;color:inherit;font:600 14px system-ui;text-align:right}
+#calc .pick i{font-style:normal;color:var(--a,#d9782a)}
+body.light #vm{background:#fff;color:#1d2436}
+</style>
 </head>
 <body class="locked">
 <style>body.locked>*:not(#gate){display:none!important}#gate input{transition:border-color .25s,box-shadow .25s,color .25s}#gate input.no{border:2px solid #ff5a5f!important;color:#ff7377!important;box-shadow:0 0 0 4px #ff5a5f26!important}#gate input.ok{border:2px solid #2fd178!important;color:#2fd178!important;box-shadow:0 0 0 4px #2fd17830,0 0 22px #2fd17866!important}#gate #bad.ok{color:#2fd178;font-weight:800}#gate{min-height:88vh;display:flex;align-items:center;justify-content:center;text-align:center}body:not(.locked) #gate{display:none}
@@ -120,21 +147,21 @@ canvas.swap{animation:fade .22s ease-out}
 #gate .foot{font-size:12px;font-weight:700;letter-spacing:2px;color:#9aa4b8;border:1px solid var(--a,#d9782a);border-radius:99px;padding:6px 18px}
 @media(prefers-reduced-motion:reduce){.st{animation:none}}
 </style>
-<div id="gate"><div class="stamps" aria-hidden="true"><i class="st ring" style="left:-6%;top:3%;--s:130px;--r:-18deg;animation-delay:-0.0s"></i><i class="st" style="left:68%;top:1%;--s:108px;--r:14deg;animation-delay:-0.7s"></i><i class="st" style="left:36%;top:9%;--s:62px;--r:-8deg;animation-delay:-1.4s"></i><i class="st ring" style="left:80%;top:19%;--s:128px;--r:-12deg;animation-delay:-2.1s"></i><i class="st" style="left:-4%;top:24%;--s:86px;--r:20deg;animation-delay:-2.8s"></i><i class="st" style="left:84%;top:39%;--s:78px;--r:17deg;animation-delay:-3.5s"></i><i class="st ring" style="left:-12%;top:45%;--s:126px;--r:12deg;animation-delay:-4.2s"></i><i class="st ring" style="left:78%;top:57%;--s:124px;--r:-20deg;animation-delay:-4.9s"></i><i class="st" style="left:1%;top:66%;--s:80px;--r:-15deg;animation-delay:-5.6s"></i><i class="st" style="left:64%;top:76%;--s:88px;--r:10deg;animation-delay:-6.3s"></i><i class="st ring" style="left:-5%;top:82%;--s:122px;--r:-10deg;animation-delay:-7.0s"></i><i class="st ring" style="left:34%;top:87%;--s:92px;--r:16deg;animation-delay:-7.7s"></i><i class="st" style="left:80%;top:89%;--s:100px;--r:-6deg;animation-delay:-8.4s"></i><i class="st" style="left:27%;top:73%;--s:54px;--r:24deg;animation-delay:-9.1s"></i></div><div class="by"><span>تصميم وتطوير</span><b dir="ltr">Moderator Nabil</b></div><div class="card"><img id="glogo" alt=""><h2>إحصائيات الـ Helper</h2><p>أدخل كلمة السر للمتابعة</p>
-<div class="field"><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" placeholder="كلمة السر" aria-label="كلمة السر"><button type="button" id="eye" aria-label="إظهار كلمة السر">إظهار</button></div>
-<button type="button" class="main" id="go">دخول</button><p id="bad" role="alert"></p></div><button type="button" class="foot" id="chico" dir="ltr">Chico Naf</button></div>
+<div id="gate"><div class="stamps" aria-hidden="true"><i class="st ring" style="left:-6%;top:3%;--s:130px;--r:-18deg;animation-delay:-0.0s"></i><i class="st" style="left:68%;top:1%;--s:108px;--r:14deg;animation-delay:-0.7s"></i><i class="st" style="left:36%;top:9%;--s:62px;--r:-8deg;animation-delay:-1.4s"></i><i class="st ring" style="left:80%;top:19%;--s:128px;--r:-12deg;animation-delay:-2.1s"></i><i class="st" style="left:-4%;top:24%;--s:86px;--r:20deg;animation-delay:-2.8s"></i><i class="st" style="left:84%;top:39%;--s:78px;--r:17deg;animation-delay:-3.5s"></i><i class="st ring" style="left:-12%;top:45%;--s:126px;--r:12deg;animation-delay:-4.2s"></i><i class="st ring" style="left:78%;top:57%;--s:124px;--r:-20deg;animation-delay:-4.9s"></i><i class="st" style="left:1%;top:66%;--s:80px;--r:-15deg;animation-delay:-5.6s"></i><i class="st" style="left:64%;top:76%;--s:88px;--r:10deg;animation-delay:-6.3s"></i><i class="st ring" style="left:-5%;top:82%;--s:122px;--r:-10deg;animation-delay:-7.0s"></i><i class="st ring" style="left:34%;top:87%;--s:92px;--r:16deg;animation-delay:-7.7s"></i><i class="st" style="left:80%;top:89%;--s:100px;--r:-6deg;animation-delay:-8.4s"></i><i class="st" style="left:27%;top:73%;--s:54px;--r:24deg;animation-delay:-9.1s"></i></div><div class="by"><span>بواسطة</span><b dir="ltr">Moderator Nabil</b></div><div class="card"><img id="glogo" alt=""><h2>إحصائيات الـ Helper</h2><p>اكتب الرمز</p>
+<div class="field"><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" placeholder="الرمز" aria-label="الرمز"><button type="button" id="eye" aria-label="إظهار الرمز">إظهار</button></div>
+<p id="bad" role="alert"></p></div><button type="button" class="foot" id="chico" dir="ltr">Chico Naf</button></div>
 <script>
 (function(){var P='Chico',K='helper-gate',i=document.getElementById('pw');
 function open_(){document.body.classList.remove('locked')}
 try{if(localStorage.getItem(K)===P)open_()}catch(e){}
-function go(){if(i.value.trim()===P){try{localStorage.setItem(K,P)}catch(e){}open_()}else document.getElementById('bad').textContent='كلمة السر غير صحيحة'}
+function go(){if(i.value.trim()===P){try{localStorage.setItem(K,P)}catch(e){}open_()}else document.getElementById('bad').textContent='الرمز غير صحيح'}
 /* نغمة النجاح: ثلاث نوتات صاعدة */
 var AC=window.AudioContext||window.webkitAudioContext,au=null,was=false;
 function wake(){try{au=au||new AC();if(au.state==='suspended')au.resume()}catch(e){}}
 function chime(){wake();if(!au)return;[659.25,830.61,1318.5].forEach(function(f,n){var o=au.createOscillator(),g=au.createGain(),t=au.currentTime+n*.11;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g);g.connect(au.destination);o.start(t);o.stop(t+.5)})}
 i.addEventListener('pointerdown',wake);i.addEventListener('keydown',wake);
-i.oninput=function(){var v=i.value.trim(),ok=v===P,m=document.getElementById('bad');if(ok&&!was)chime();was=ok;i.classList.toggle('ok',ok);i.classList.toggle('no',!!v&&!ok);m.classList.toggle('ok',ok);m.textContent=ok?'✓ موثوق':''};
-document.getElementById('go').onclick=go;document.getElementById('eye').onclick=function(){var h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'إخفاء':'إظهار'};i.onkeydown=function(e){if(e.key==='Enter')go()}})();
+i.oninput=function(){var v=i.value.trim(),ok=v===P,m=document.getElementById('bad');if(ok&&!was)chime();was=ok;i.classList.toggle('ok',ok);i.classList.toggle('no',!!v&&!ok);m.classList.toggle('ok',ok);m.textContent=ok?'✓ موثوق':'';clearTimeout(i._t);if(ok)i._t=setTimeout(function(){if(i.value.trim()===P){i.blur();go()}},180)};
+document.getElementById('eye').onclick=function(){var h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'إخفاء':'إظهار'};i.onkeydown=function(e){if(e.key==='Enter')go()}})();
 </script>
 <div id="ios-note" style="background:#3a2a10;color:#ffd9a0;border:1px solid #d9782a;border-radius:10px;padding:12px;margin-bottom:10px">إذا بقيت هذه الرسالة ظاهرة فالتصميم لم يعمل: معاينة الملفات في الآيفون لا تشغّل السكربت. افتح الصفحة من رابط في Safari.</div>
 <div class="bar" id="days"></div>
@@ -370,7 +397,7 @@ function render(){
  
  document.body.classList.toggle('light',S.theme=='light');document.body.dataset.look=S.color;paint();$('th').textContent=S.theme=='light'?'🌙 وضع ليلي':'☀️ وضع نهاري';
 
- $('days').innerHTML='';DAYS.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d;if(i==S.day)b.className='on';b.onclick=()=>{S.day=i;save();render()};$('days').append(b)});
+ $('days').innerHTML='';DAYS.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d;if(i==S.day)b.className='on';b.onclick=()=>{S.day=i;save();render()};$('days').append(b)});if(window.penBtn)$('days').append(window.penBtn);
  $('list').innerHTML='';rows().forEach((p,i)=>{const b=document.createElement('button');b.className='row';[['n',i+1],['nm',p.name],['tk',p.t.toLocaleString('en')]].forEach(([c,v])=>{const e=document.createElement('span');e.className=c;e.textContent=v;b.append(e)});b.title='تعديل '+p.name+' ('+p.t+' تذكرة)';b.onclick=()=>edit(p);$('list').append(b)});filter();
  draw()}
 function modal(html,onok,extra){dlg.innerHTML='<form>'+html+'<div class="bar" style="margin-top:10px"><button class="main">حفظ</button><button type="button" id="no">إلغاء</button>'+(extra||'')+'</div></form>';
@@ -473,7 +500,7 @@ b.innerHTML=Array.from(b.textContent).map(function(c){return '<i aria-hidden="tr
 b.onclick=function(){if(busy)return;busy=true;setTimeout(function(){busy=false},1200);
 if(navigator.vibrate)navigator.vibrate([40,60,80]);
 logo.animate([{scale:1,rotate:'0deg'},{scale:1.45,rotate:'200deg',filter:'drop-shadow(0 0 28px #f6ad5c)'},{scale:1,rotate:'360deg'}],{duration:1100,easing:'cubic-bezier(.3,1.4,.5,1)'});
-g.querySelectorAll('.st').forEach(function(e,i){e.animate([{scale:1,opacity:.17},{scale:1.35,opacity:.75},{scale:1,opacity:.17}],{duration:700,delay:i*40,easing:'ease-out'})});
+g.querySelectorAll('.st').forEach(function(e,i){e.animate([{opacity:.65,offset:.5}],{duration:750,delay:i*40});e.animate([{scale:1.35,offset:.5}],{duration:750,delay:i*40,pseudoElement:'::before'})});
 b.querySelectorAll('i').forEach(function(e,i){e.animate([{translate:'0 0',color:'#9aa4b8'},{translate:'0 -11px',color:'#f6ad5c'},{translate:'0 0',color:'#9aa4b8'}],{duration:450,delay:i*45,easing:'ease-out'})});
 g.querySelector('.by b').animate([{scale:1},{scale:1.3,filter:'drop-shadow(0 0 14px #f6ad5c)'},{scale:1}],{duration:800,delay:150,easing:'cubic-bezier(.3,1.5,.5,1)'});
 g.querySelectorAll('.card h2,.card p').forEach(function(e,i){e.animate([{translate:'0 0'},{translate:'0 -7px'},{translate:'0 0'}],{duration:500,delay:200+i*90,easing:'ease-in-out'})});
@@ -513,8 +540,8 @@ body:not(.locked)>:not(.stamps):not(dialog):not(#c):not(#dock):not(#prog){animat
 (function(){function el(t,a){var e=document.createElement(t);Object.assign(e,a);return e}
 var body=document.body,gate=document.getElementById('gate'),src=document.getElementById('glogo').src;
 var bg=gate.querySelector('.stamps').cloneNode(true);body.append(bg);
-var f=el('footer',{id:'foot'}),p=el('p',{textContent:'تصميم وتطوير'}),n=el('b',{textContent:'Moderator Nabil',dir:'ltr'}),c=el('button',{type:'button',textContent:'Chico Naf',dir:'ltr'});
-c.onclick=function(){bg.querySelectorAll('.st').forEach(function(e,i){e.animate([{opacity:.07,scale:1},{opacity:.6,scale:1.3},{opacity:.07,scale:1}],{duration:800,delay:i*50})});window.scrollTo({top:0,behavior:'smooth'})};
+var f=el('footer',{id:'foot'}),p=el('p',{textContent:'بواسطة'}),n=el('b',{textContent:'Moderator Nabil',dir:'ltr'}),c=el('button',{type:'button',textContent:'Chico Naf',dir:'ltr'});
+c.onclick=function(){bg.querySelectorAll('.st').forEach(function(e,i){e.animate([{opacity:.65,offset:.5}],{duration:750,delay:i*50});e.animate([{scale:1.35,offset:.5}],{duration:750,delay:i*50,pseudoElement:'::before'})});window.scrollTo({top:0,behavior:'smooth'})};
 p.append(n);f.append(p,c);body.append(f)})();
 </script>
 <style>
@@ -554,7 +581,7 @@ var e=document.querySelectorAll('#dock span')[i];if(e)e.innerHTML='<svg viewBox=
 #dock button{text-shadow:0 1px 4px #000c}#dock svg{filter:drop-shadow(0 1px 3px #000c)}
 .light #dock{background:#ffffff40}.light #dock button{text-shadow:0 1px 4px #fff}.light #dock svg{filter:none}
 </style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="liqmap" x="0" y="0" result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="liqmap" x="0" y="0" result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="58" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <script>
 (function(){var d=document.getElementById('dock');if(!d||!window.ResizeObserver||!/Chrome|Chromium/.test(navigator.userAgent))return;
 new ResizeObserver(function(){var w=d.offsetWidth,h=d.offsetHeight;if(!w)return;
@@ -565,8 +592,8 @@ var m=Math.pow(Math.max(0,1+Math.min(sd,0)/B),2),i=(y*w+x)*4;
 im.data[i]=128-(px<0?-nx:nx)*m*127;im.data[i+1]=128-(py<0?-ny:ny)*m*127;im.data[i+2]=128;im.data[i+3]=255}
 g.putImageData(im,0,0);var f=document.getElementById('liqmap');f.setAttribute('width',w);f.setAttribute('height',h);f.setAttribute('href',c.toDataURL());
 d.style.backdropFilter='url(#liq) saturate(1.6)'}).observe(d);
-/* نفس الانكسار في الليلي والنهاري (أقل من 24) كي لا ينقلب النص */
-var dm=document.querySelector('#liq feDisplacementMap');function bend(){dm.setAttribute('scale',22)}
+/* النهاري: نفس زجاج الليلي لكن بانكسار أخف (أقل من 24) كي لا ينقلب النص */
+var dm=document.querySelector('#liq feDisplacementMap');function bend(){dm.setAttribute('scale',document.querySelector('.light')?22:58)}
 [document.documentElement,document.body].forEach(function(e){new MutationObserver(bend).observe(e,{attributes:true,attributeFilter:['class']})});bend()})();
 </script>
 <style>
@@ -1191,16 +1218,32 @@ body.light[data-look=claws]>.stamps,body.light[data-look=claws] #gate .stamps{ba
 .spark{position:fixed;z-index:60;width:5px;height:5px;border-radius:50%;background:#ffe2a6;box-shadow:0 0 8px 2px #f6ad5c;pointer-events:none}
 </style>
 <script>
-/* تأثير فخم هادئ عند الضغط على اسم مسؤول */
-document.addEventListener('click',function(e){var c=e.target.closest('.resp-card,.admins>div,#gate .by>b,#foot p>b');if(!c||!c.animate||c.dataset.busy)return;c.dataset.busy=1;
-var gold='#f6c66b',r=c.getBoundingClientRect(),g=document.createElement('em');g.className='glint';if(c.tagName!=='B')c.append(g);
-g.animate([{transform:'translateX(-120%) skewX(-18deg)'},{transform:'translateX(280%) skewX(-18deg)'}],{duration:850,easing:'ease-in-out',fill:'both'}).onfinish=function(){g.remove();delete c.dataset.busy};
-c.animate(c.tagName==='B'?[{scale:1},{scale:1.15},{scale:1}]:[{scale:1},{scale:1.08,borderColor:gold,boxShadow:'0 0 0 1px '+gold+',0 0 30px -2px '+gold},{scale:1}],{duration:850,easing:'cubic-bezier(.25,1,.4,1)'});
-if(c.tagName==='B')c.animate([{filter:'drop-shadow(0 0 0 transparent) brightness(1)'},{filter:'drop-shadow(0 0 16px '+gold+') brightness(1.6)'},{filter:'drop-shadow(0 0 0 transparent) brightness(1)'}],{duration:850,easing:'ease-out'});
-var n=c.querySelector('strong');if(n)n.animate([{letterSpacing:'0px'},{letterSpacing:'2px',color:gold},{letterSpacing:'0px'}],{duration:850,easing:'ease-out'});
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-for(var i=0;i<10;i++){var s=document.createElement('i'),a=i/10*Math.PI*2;s.className='spark';s.style.left=r.left+r.width/2+'px';s.style.top=r.top+r.height/2+'px';document.body.append(s);
-s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.cos(a)*(r.width/2+26)+'px,'+Math.sin(a)*(r.height/2+26)+'px) scale(0)',opacity:0}],{duration:800,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).onfinish=function(){this.effect.target.remove()}}});
+/* تأثير خاص لكل اسم: الحروف تتموج وشعارات الخلفية تتجمع حوله ثم تعود */
+(function(){var busy=false,D=document,E='cubic-bezier(.45,0,.2,1)';
+D.addEventListener('click',function(ev){var card=ev.target.closest('.resp-card,.admins>div,#gate .by>b,#foot p>b');if(!card||busy)return;
+var el=card.querySelector('strong')||card,text=el.textContent;busy=true;
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,glow=getComputedStyle(el).color,T=2800;
+/* حرف حرف */
+el.textContent='';
+Array.from(text).forEach(function(ch,i){var l=D.createElement('u');l.textContent=ch;l.style.cssText='display:inline-block;white-space:pre;text-decoration:none';el.append(l);
+l.animate([{translate:'0 0'},{translate:'0 -10px'},{translate:'0 0'}],{duration:calm?1:700,delay:250+i*(text.length>8?60:110),easing:E})});
+/* الشعارات تتجمع حول الاسم */
+var layer=D.createElement('div');layer.style.cssText='position:fixed;inset:0;z-index:2000;pointer-events:none;overflow:hidden';D.documentElement.append(layer);
+var r=card.getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height/2,list=calm?[]:[].filter.call(D.querySelectorAll('.stamps .st'),function(x){var q=x.getBoundingClientRect();return x.offsetWidth&&q.bottom>0&&q.top<innerHeight}),
+rx=Math.min(Math.max(r.width/2+34,78),innerWidth/2-24),ry=Math.max(r.height/2+34,70);
+var far=function(x){var q=x.getBoundingClientRect();return Math.hypot(q.left+q.width/2-X,q.top+q.height/2-Y)};list=list.sort(function(a,b){return far(a)-far(b)}).slice(0,6);
+var held=[];list.forEach(function(x){x.getAnimations().forEach(function(a){if(a.playState==="running"){a.pause();held.push(a)}})});
+list.map(function(x){var q=x.getBoundingClientRect();return{x:x,cx:q.left+q.width/2,cy:q.top+q.height/2}})
+.sort(function(p,q){return Math.atan2(p.cy-Y,p.cx-X)-Math.atan2(q.cy-Y,q.cx-X)})
+.forEach(function(o,i,all){var c=o.x.cloneNode(true),m=new DOMMatrix(getComputedStyle(o.x).transform),turn=Math.atan2(m.b,m.a),w=o.x.offsetWidth,cs=getComputedStyle(o.x),ang=-Math.PI+(i+.5)/all.length*2*Math.PI,
+dx=X+Math.cos(ang)*rx-o.cx,dy=Y+Math.sin(ang)*ry-o.cy,small=Math.min(1,38/w);
+c.style.cssText='position:absolute;animation:none;left:'+(o.cx-w/2)+'px;top:'+(o.cy-w/2)+'px;width:'+w+'px;height:'+w+'px;color:'+cs.color+';rotate:'+cs.rotate+';transform:rotate('+turn+'rad)';
+layer.append(c);o.x.style.visibility='hidden';
+var home={translate:'0px 0px',scale:1,opacity:+cs.opacity,filter:'drop-shadow(0 0 0px transparent)'},near={translate:dx+'px '+dy+'px',scale:small,opacity:1,filter:'drop-shadow(0 0 6px '+cs.color+')'};
+c.animate([Object.assign({offset:0,easing:E},home),Object.assign({offset:.34},near),Object.assign({},near,{offset:.5,scale:small*1.3,filter:'drop-shadow(0 0 14px '+cs.color+')'}),Object.assign({offset:.66,easing:E},near),Object.assign({offset:1},home)],{duration:T,fill:'both'})});
+if(!card.matches('b'))card.animate([{boxShadow:'0 0 0 0 transparent'},{boxShadow:'0 0 34px -2px '+glow,offset:.4},{boxShadow:'0 0 34px -2px '+glow,offset:.65},{boxShadow:'0 0 0 0 transparent'}],{duration:T});
+/* عودة كل شيء لطبيعته */
+setTimeout(function(){layer.remove();list.forEach(function(x){x.style.visibility=''});held.forEach(function(a){a.play()});el.textContent=text;busy=false},T)})})();
 </script>
 <style>
 #claws{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none}
@@ -1246,7 +1289,7 @@ for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=buf;f.type='bandpass'
 f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+len);
 g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+len*.45);g.gain.exponentialRampToValueAtTime(.0001,t+len);
 n.connect(f);f.connect(g);g.connect(a.destination);n.start(t)}catch(e){}}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,#c,#wheel');if(!b||!e.isTrusted)return;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,#c,#wheel,.fxn');if(!b||!e.isTrusted)return;
  if(b.closest('#dock')&&!b.classList.contains('add')){var to=({'اللوحة':'c','الأعضاء':'q'})[b.textContent.trim()],el=to&&document.getElementById(to);move(el?el.getBoundingClientRect().top>0:false,.55);return}
  if(b.id==='c'){var R=b.getBoundingClientRect(),k=1659/R.width,X=(e.clientX-R.left)*k,T=(e.clientY-R.top)*k,Y=T>382?T-24:T;
   if((Y>100&&Y<178&&X>850)||(Y>388&&Y<455)||(Y>=460&&Math.floor((Y-460)/59.7)<document.querySelectorAll('#list .row').length))move();return}
@@ -1332,6 +1375,289 @@ function showTip(){saved=true;warnBadge();var L=low(),old=document.getElementByI
  var timer=setTimeout(close,10000);
  function close(){clearTimeout(timer);t.animate([{opacity:1},{opacity:0,transform:'translateY(20px)'}],{duration:300,fill:'forwards'}).onfinish=function(){t.remove()}}
  t.querySelector('button').onclick=function(){close();document.getElementById('burger').click()}}
+</script>
+<style>#days #penb{flex:0 0 34px;padding:0;font-size:20px}
+#pen{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:env(safe-area-inset-top,0px) 0 8px;direction:rtl;text-align:right;--line:#ffffff24;--soft:#8d97ab;
+--glass:linear-gradient(160deg,#ffffff1a,#ffffff05 50%,#ffffff0f),#0000002e;--edge:inset 1px 1px 1px #ffffff4d,inset -1px -1px 1px #ffffff1f,0 14px 30px -18px #000c}
+body.light #pen{--line:#1b22331f;--soft:#5b657d;--glass:linear-gradient(160deg,#ffffffcc,#ffffff73 50%,#ffffffa6);--edge:inset 0 0 0 1px #ffffffcc,inset 1px 1px 2px #fff,0 0 0 1px #1b223314,0 14px 30px -18px #1b223380}
+body.rules>*:not(#pen):not(.stamps):not(#claws):not(#dock):not(#pm):not(svg){display:none!important}
+#pen [hidden]{display:none!important}
+#pen .card{background:var(--glass);box-shadow:var(--edge);border-radius:24px;margin-bottom:10px}
+#pen .hero{padding:14px}
+#pen .brand{display:flex;align-items:center;gap:12px}
+#pen .brand img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 20px -4px var(--a,#d9782a)}
+#pen .brand h2{font-size:21px;font-weight:900;line-height:1.35}#pen .brand small{display:block;color:var(--soft);font-size:12px}
+#pen .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+#pen .stats div{text-align:center;padding:8px 2px;border-radius:14px;border:1px solid var(--line);background:#8881}
+#pen .stats b{display:block;font-size:22px;font-weight:900;line-height:1.3;color:var(--a2,#f6ad5c)}body.light #pen .stats b{color:var(--a,#d9782a)}
+#pen .stats span{font-size:11px;color:var(--soft)}
+#pen .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+#pen .acts button{min-height:52px;border-radius:18px;font:inherit;font-size:14px;font-weight:700}
+#pen input{display:block;width:100%;height:48px;margin:0 0 10px;padding:0 16px;border:0;border-radius:18px;background:var(--glass);box-shadow:var(--edge);color:inherit;font:inherit;font-size:16px}
+#pen input::placeholder{color:var(--soft)}
+#pen .cats{position:sticky;top:6px;z-index:5;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:5px;border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#pen .cats::-webkit-scrollbar{display:none}
+#pen .cats button{flex:none;min-height:42px;padding:6px 14px;border:0!important;border-radius:17px;background:transparent!important;box-shadow:none!important;color:inherit;font:inherit;font-size:12px;font-weight:700;white-space:nowrap}
+#pen .cats button.on{background:var(--a,#d9782a)!important;color:#fff!important}
+#pen section{padding:8px}
+#pen h4{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px 10px;font-size:17px;font-weight:900}
+#pen h4 small{font-size:11px;font-weight:700;color:var(--soft);border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
+#pen .th,#pen article.r{display:grid;grid-template-columns:66px minmax(0,1fr) minmax(0,104px);gap:8px;align-items:center}
+#pen .th{padding:7px 8px;font-size:11px;color:var(--soft);border-radius:10px;background:#8882;text-align:center}
+#pen article.r{--c:#f0a070;margin-top:5px;padding:9px 8px;border-radius:12px;border:1px solid var(--line);border-right:4px solid var(--c);background:#ffffff0a;font-size:13px;line-height:1.6}
+body.light #pen article.r{background:#ffffffb3}
+#pen article.r b{direction:ltr;text-align:center;font-size:11px;font-weight:900;overflow-wrap:anywhere}
+#pen article.r i{font-style:normal;font-size:11px;font-weight:700;text-align:center;color:var(--c);border:1px solid var(--c);border-radius:11px;padding:4px 5px;line-height:1.5}
+#pen section article.red{--c:#ff5147}#pen section article.perm{--c:#ff3d6e}#pen section article.jail{--c:#ffc933}#pen section article.mute{--c:#ff9a3d}
+body.light #pen section article{--c:#8a4b2a}body.light #pen section article.red{--c:#c62f26}body.light #pen section article.perm{--c:#a80f45}body.light #pen section article.jail{--c:#8a6200}body.light #pen section article.mute{--c:#a85000}
+@media(min-width:640px){#pen .th,#pen article.r{grid-template-columns:90px minmax(0,1fr) 220px}}
+#pen .min{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+#pen .min article{--c:#f0a070;text-align:center;padding:8px 4px;border-radius:12px;border:1px solid var(--line);border-top:3px solid var(--c);font-size:11px}
+#pen .min strong{display:block;font-size:20px}#pen .min span{color:var(--c);font-weight:700}
+#pen .none{padding:24px;text-align:center;color:var(--soft)}
+#pen #calc{padding:14px;scroll-margin-top:70px}
+#pen #calc h4{padding:0 0 4px}#pen #calc p{font-size:12px;color:var(--soft);margin-bottom:10px}
+#pen #cin{direction:ltr;text-align:center;font-weight:700;text-transform:uppercase;background:#8882;box-shadow:inset 0 0 0 1px var(--line)}
+#pen .ci{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;font-size:13px;line-height:1.6}
+#pen .ci header{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}#pen .ci header b{direction:ltr;color:var(--a2,#f6ad5c)}body.light #pen .ci header b{color:var(--a,#d9782a)}
+#pen .ci select{width:100%;margin:0 0 8px;font:inherit;font-size:13px}
+#pen .opts{display:flex;flex-wrap:wrap;gap:6px}
+#pen .opts button{min-height:36px;padding:4px 12px;border-radius:99px;font:inherit;font-size:12px;font-weight:700}
+#pen .opts button.on{background:var(--a,#d9782a);color:#fff}
+#pen .tot{border:2px solid var(--a,#d9782a);border-radius:16px;padding:12px;text-align:center}
+#pen .tot div{font-size:20px;font-weight:900;line-height:1.8}#pen .tot small{display:block;font-size:12px;color:var(--soft)}
+#pen .tot button{margin-top:8px;min-height:40px;padding:4px 20px;border-radius:14px;font:inherit;font-weight:700}
+#pen .bad{color:#ff5147;font-weight:700;margin-bottom:8px}
+#dock button.rk,body.rules #dock button:not(.rk){display:none}body.rules #dock button.rk{display:flex}
+#pm{width:min(300px,84vw);height:100dvh;max-height:100dvh;margin:0 auto 0 0;padding:calc(16px + env(safe-area-inset-top,0px)) 12px 24px;border:0;border-right:2px solid var(--a,#d9782a);background:#140b08;color:#fff3e6;direction:rtl;text-align:right;overflow:auto}
+#pm[open]{animation:pmin .22s ease-out}@keyframes pmin{from{translate:-100% 0}}
+@media(prefers-reduced-motion:reduce){#pm[open]{animation:none}}
+#pm h3{margin:0 0 12px}#pm button{display:flex;justify-content:space-between;width:100%;margin:0 0 8px;padding:14px;font:700 15px system-ui;color:inherit;text-align:right;background:#ffffff0d;border:1px solid #ffffff26;border-radius:12px}
+body.light #pm{background:#fff;color:#1d2436}body.light #pm button{border-color:#1d243626}
+</style>
+<script>(function(){var D=`# انتهاكات جسيمة
+ABUSE1|إطلاق النار من خلف الجدران|حظر يوم واحد
+ABUSE1|الهروب من العقوبة الإدارية بوسائل غير مشروعة للخروج من السجن|حظر يوم واحد
+ABUSE1|مغادرة مشهد الرول بلاي بشكل غير قانوني|حظر يوم واحد
+ABUSE1|الأكل أثناء المعارك|حظر يوم واحد
+ABUSE1|إساءة استخدام الصواعق الكهربائية (Unlimited Hits)|حظر يوم واحد
+ABUSE1|تفعيل الريسبون أثناء الاعتقال لتجنب العقوبة|حظر يوم واحد
+ABUSE1|استخدام فلتش الموت لإعادة الإحياء في نفس الموقع|حظر يوم واحد
+ABUSE1|فلتش التيزر|حظر 3 أيام
+ABUSE1|استغلال ثغرات اللعبة أو الاختفاء أو الفلتشات لتحقيق الأفضلية|حظر من 3 إلى 30 يوماً
+ABUSE2|استخدام كليكرات / ماكروز أو أدوات لمنع الفصل بسبب الخمول (AFK)|حظر 3 أيام
+ABUSE3|عدم الامتثال المتكرر لقواعد اللعبة (أكثر من 5 مخالفات)|حظر من 3 إلى 30 يوماً
+ABUSE3.1|الاستمرار المتعمد في المخالفة بعد عقوبات Abuse3 المتعددة (بقرار مدير المجتمع)|حظر دائم لجميع الحسابات
+ABUSE4|إطلاق النار قبل بداية أحداث سرقة الموارد (الجيش / الميناء)|حظر يوم واحد
+ABUSE4|قتل الجنود أثناء الحدث داخل مستشفى الجيش|حظر يوم واحد
+ABUSE4|تعطيل واسع النطاق لعملية RP أو الفعاليات|حظر 24 ساعة
+ABUSE5|حجب علامات الوظائف أو مداخل ومخارج المباني وعرقلة حركة اللاعبين|سجن 10 إلى 60 دقيقة
+# القوانين المتعلقة بالفصائل
+RP13|استخدام الأسلحة أو مهاجمة اللاعبين دون سبب تمثيلي|الفصل من الفصيل و/أو سجن 30 دقيقة إلى حظر 3 أيام
+RP13|اعتقال اللاعبين من غير تلبيس أو فك قيدهم دون مبرر (خاص بالشرطة)|الفصل من الفصيل و/أو سجن 30 دقيقة إلى حظر 3 أيام
+RP13|قتل المواطنين دون توجيه تحذيرات خارج أوقات الأحداث (خاص بالجيش)|الفصل من الفصيل و/أو سجن 30 دقيقة إلى حظر 3 أيام
+RP13|اعتقال أو سجن أحد أفراد فصيل الجيش|الفصل من الفصيل و/أو سجن 30 دقيقة إلى حظر 3 أيام
+RP13|استخدام الصاعق الكهربائي داخل المدينة (خاص بالجيش)|الفصل من الفصيل و/أو سجن 30 دقيقة إلى حظر 3 أيام
+RP13|مداهمة بيوت العصابات بدون تواجد الشرطة|الفصل من الفصيل و/أو سجن 30 دقيقة إلى حظر 3 أيام
+RP13|التواجد عند منازل العصابات دون سبب تمثيلي (خاص بالجيش)|حظر يوم واحد
+RP4/6|التواجد عند منازل العصابات دون سبب تمثيلي (خاص بالتحالف الطبي)|سجن 45 دقيقة
+RP4/6|دخول القاعدة العسكرية خارج أوقات الأحداث|سجن 45 دقيقة
+ABUSE1|تقييد لاعب ميت (خاص بالشرطة)|حظر يوم واحد
+ABUSE1|وضع منارة على لاعب ميت (خاص بالشرطة)|حظر يوم واحد
+ABUSE1/RP13|استخدام الصواعق الكهربائية لإخراج لاعب من السجن|حظر 3 أيام
+# مخالفات التنبيه الإداري
+ALERT1|التحايل أو التهرب من الحظر|حظر جميع الحسابات المرتبطة من 14 يوماً إلى دائم
+ALERT2|إلحاق الضرر بخوادم أو مشروع OneState|حظر دائم لجميع الحسابات
+ALERT3|استخدام برامج خارجية أو غش|حظر دائم لجميع الحسابات
+ALERT4|الإضرار باقتصاد السيرفر (تحويلات غير نظامية)|سحب العناصر والأموال + حظر من 30 يوماً إلى دائم
+ALERT5|التشهير الخارجي بالمشروع أو لاعبيه أو إدارته|حظر دائم لجميع الحسابات المرتبطة
+ALERT6|الترويج والإعلان لجهات خارجية بدون موافقة مدير المجتمع|حظر 14 يوماً أو دائم لجميع الحسابات المرتبطة
+ALERT7|قرارات استثنائية من الإدارة العليا (للمسؤول الرئيسي ومدير المجتمع فقط)|حسب تقدير الإدارة
+# الألقاب
+NAME1|لقب غير متعلق بلعب الأدوار|تغيير اللقب قسرًا؛ يختار اللاعب لقبًا جديدًا وإلا تعيّنه الإدارة
+NAME2|لقب مسيء|تغيير اللقب قسرًا من قِبَل الإدارة
+# الحسابات
+AC1|بيع أو محاولة بيع حساب|حظر دائم لجميع الحسابات المرتبطة
+AC2|نقل أو محاولة نقل حساب|حظر دائم للحساب المنقول
+AC3|إنشاء أكثر من 3 حسابات|حظر دائم للرابع وكل اللاحقة والمرتبطة
+AC4|اختراق الحساب|حظر دائم لحسابات المخالف، وإغلاق المخترَق بإشعار المالك ثم إعادة تعيين كلمة مروره
+AC5|التجارة في العالم الحقيقي|حظر دائم لجميع الحسابات المرتبطة بالمخالفين
+# لعب الأدوار
+RP1|الإقصاء التعسفي|سجن 20 دقيقة
+RP2|الإقصاء التعسفي (المركبات)|سجن 20 دقيقة
+RP3|القوة غير المتعلقة بلعب الأدوار|سجن 10 دقائق
+RP4|التسبب في مواقف خارج لعب الأدوار|سجن 15 دقيقة
+RP5|تجاوز إطار اللعب|كتم الصوت والنص 30 دقيقة، أو سجن حتى 60 دقيقة
+RP6|رفض لعب الأدوار|سجن 30-60 دقيقة
+RP7|اختلال التوازن في لعب الأدوار|سجن 20 دقيقة
+RP8|وضع الخمول (أكثر من 5 دقائق)|قطع الاتصال بالخادم
+RP9|القتل بالمركبات|سجن 60 دقيقة
+RP9.1|القتل الجماعي بالمركبات (5 أو أكثر)|حظر 12 ساعة
+RP10|القتل المتكرر|سجن 90 دقيقة
+RP11|الانتهاكات في المناطق الآمنة|سجن 30-60 دقيقة
+RP12|خطف غير متعلق بلعب الأدوار|سجن 30 دقيقة
+RP13|أفعال الفصيل غير المتعلقة بلعب الأدوار|الفصل من الفصيل و/أو سجن 30 دقيقة، حتى حظر 3 أيام
+RP14|التحرش الجنسي|كتم الصوت والنص 60 دقيقة، أو حظر من 24 ساعة إلى 30 يومًا
+RP15|استفزاز أعضاء الفصيل|سجن 30 دقيقة
+RP16|الأعمال الإجرامية ضد الطوارئ الطبية|من سجن 90 دقيقة إلى حظر 12 ساعة
+# الدردشة والتواصل
+CHAT1|إهانة لاعب|حظر 24 ساعة
+CHAT2|إهانة أقارب لاعب|من كتم 240 دقيقة إلى حظر 3 أيام
+CHAT3|إهانات الدين أو السياسة أو العرق أو الجنسية أو الجنس|كتم الصوت والنص 240 دقيقة، أو حظر 3 أيام
+CHAT4|إهانة الإدارة|من كتم الصوت والنص 240 دقيقة إلى حظر 7 أيام
+CHAT5|الرسائل المزعجة والتكرار|كتم الصوت والنص 5-10 دقائق
+CHAT6|إساءة استخدام نظام الإبلاغ أو المساعدة|كتم الصوت والنص 10-30 دقيقة
+CHAT7|إعلانات غير مصرح بها|حظر 10 ساعات
+CHAT8|الموسيقى في الدردشة الصوتية|كتم الصوت والنص 60 دقيقة
+CHAT9|انتحال شخصية الإدارة أو موظفي الشركة|حظر دائم لجميع الحسابات المرتبطة
+CHAT10|خداع اللاعبين|حظر دائم لجميع الحسابات المرتبطة
+CHAT11|خداع الإدارة|حظر دائم لجميع الحسابات المرتبطة
+CHAT12|التشهير|حظر جميع الحسابات المرتبطة حتى 30 يومًا
+CHAT13|التهديدات في الحياة الواقعية|حظر 10 أيام
+CHAT14|الاستفزاز لانتهاك القواعد|حظر المحرِّض 12 ساعة
+CHAT15|السلوك المسيء|حظر من يوم إلى 3 أيام
+CHAT16|استخدام لغة غير رسمية|كتم الصوت والنص 10 دقائق، أو حظر حتى 12 ساعة (حسب التكرار)
+CHAT17|الكشف عن المعلومات الشخصية|حظر دائم لجميع الحسابات المرتبطة
+TCHAT1|الرسائل المزعجة في دردشة التداول|كتم الصوت والنص 20 دقيقة
+TCHAT2|المعلومات المضللة في دردشة التداول|كتم الصوت والنص 10 دقائق
+# صناع المحتوى
+MEDIA1|الملاحقة|حظر من ساعة إلى 24 ساعة
+# العصابات
+CLAN1|أسماء العصابات والأوصاف والرتب|تغيير قسري للاسم أو الوصف
+CLAN2|إعاقة علامات دخول/خروج المقر|سجن 30 دقيقة
+CLAN2.1|إعاقة العلامات بالمركبات|سجن 60 دقيقة
+CLAN2.2|القتل عند علامة المقر|سجن 40 دقيقة
+CLAN3|قواعد الدردشة للعصابة|كتم النص والصوت للمدة المحددة في القاعدة المنتهَكة
+CLAN4|التعاون مع عصابات أخرى أثناء الأنشطة|سجن 30 دقيقة
+CLAN5|استخدام صاعق العصابة أكثر من مرتين|سجن 30 دقيقة
+CLAN5.1|الصاعق على أعضاء الفصائل|سجن 90 دقيقة
+CLAN5.2|الصاعق على لاعب في مركبة الخدمة|سجن 90 دقيقة
+CLAN6|التجنيد في المناطق الآمنة|كتم الصوت والنص 60 دقيقة
+CLAN10|إساءة استخدام عملة العصابات|مصادرة الممتلكات أو حذف العصابة بلا استرداد`,d=document.createElement('div');d.id='pen';d.hidden=true;
+function tone(t){return /الفصل|تقدير/.test(t)?'':/دائم/.test(t)?'perm':/حظر/.test(t)?'red':/سجن/.test(t)?'jail':/كتم/.test(t)?'mute':''}
+var G=D.split(/^# /m).filter(Boolean).map(function(g){var l=g.trim().split('\n');return {n:l.shift(),r:l.map(function(r){return r.split('|')})}});
+var R=[].concat.apply([],G.map(function(g){return g.r}));
+var h=G.map(function(g){return '<section class="card"><h4>'+g.n+'<small>'+g.r.length+' بند</small></h4><div class="th"><span>الرمز</span><span>المخالفة</span><span>العقوبة</span></div>'+g.r.map(function(c){return '<article class="r '+tone(c[2])+'"><b>'+c[0].replace('/','/<wbr>')+'</b><span>'+c[1]+'</span><i>'+c[2]+'</i></article>'}).join('')+'</section>'}).join('');
+var m='';for(var n=0;n<=30;n++){var v=n?n*1440:720,t=n==0?'12 ساعة':n==1?'يوم واحد':n==2?'يومان':n<11?n+' أيام':n+' يوماً';m+='<article class="'+(n<8?'jail':n<16?'mute':n<24?'':'red')+'"><span>'+t+'</span><strong>'+v.toLocaleString('en-US')+'</strong>دقيقة</article>'}
+function stat(v,t){return '<div><b>'+v+'</b><span>'+t+'</span></div>'}
+function count(re){return R.filter(function(c){return re.test(c[2])}).length}
+d.innerHTML='<header class="card hero"><div class="brand"><img alt=""><div><h2>قوانين One State</h2><small>دليل المخالفات والعقوبات</small></div></div><div class="stats">'+stat(R.length,'البنود')+stat(G.length,'الأقسام')+stat(count(/حظر/),'فيها حظر')+stat(count(/سجن/),'فيها سجن')+'</div></header>'
++'<div class="card acts"><button type="button" class="main" data-r="stats">📊 الإحصائيات</button><button type="button" data-r="theme"></button><button type="button" data-r="calc" style="grid-column:1/-1">🧮 حاسبة العقوبة</button></div>'
++'<input type="search" placeholder="ابحث: RP1، صاعق، 3 أيام…" aria-label="بحث في العقوبات">'
++'<nav class="card cats" aria-label="الأقسام">'+['الكل'].concat(G.map(function(g){return g.n}),'مدد الحظر').map(function(t,i){return '<button type="button" data-c="'+(i-1)+'">'+t+'</button>'}).join('')+'</nav>'
++h+'<section class="card"><h4>مدد الحظر بالدقائق<small>حتى 30 يوماً</small></h4><div class="min">'+m+'</div></section><p class="card none" hidden>لا توجد نتائج مطابقة</p>'
++'<div class="card" id="calc"><h4>حاسبة العقوبة</h4><p>اضغط على المربعات لتحديد المخالفات، واضغط مرة ثانية للإلغاء. المجموع يظهر تحت المربعات</p><div id="cgrid"></div><input hidden id="cin" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CHAT1+2" aria-label="رموز المخالفات"><label class="pidl">ID اللاعب<input id="pid" type="text" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="ID"></label><div id="cout" aria-live="polite"></div></div>';
+document.body.append(d);var pm=document.createElement('dialog');pm.id='pm';document.body.append(pm);
+var all=[].slice.call(d.querySelectorAll('section')),chips=[].slice.call(d.querySelectorAll('.cats button')),none=d.querySelector('.none');
+pm.innerHTML='<h3>القائمة</h3><button type="button" data-i="-1">قوانين One State<span>‹</span></button><button type="button" data-i="x">إغلاق</button>';
+var cur=-1,inp=d.querySelector('input');
+function show(){var q=inp.value.trim().toLowerCase(),any=false;all.forEach(function(x,i){var n=0;x.querySelectorAll('article').forEach(function(a){a.hidden=a.textContent.toLowerCase().indexOf(q)<0;if(!a.hidden)n++});x.hidden=!n||(cur>=0&&i!==cur);if(!x.hidden)any=true});none.hidden=any;chips.forEach(function(c){c.classList.toggle('on',+c.dataset.c===cur)})}
+function label(){d.querySelector('[data-r=theme]').textContent=S.theme=='light'?'🌙 وضع ليلي':'☀️ وضع نهاري'}
+function open(){cur=-1;inp.value='';show();label();d.querySelector('img').src=S.logo||LOGO;d.hidden=false;document.body.classList.add('rules');scrollTo(0,0)}
+function close(){d.hidden=true;document.body.classList.remove('rules');scrollTo(0,0)}
+function theme(){act.theme();label()}
+pm.onclick=function(e){if(e.target===pm){var r=pm.getBoundingClientRect();if(e.clientX>r.right)pm.close();return}var t=e.target.closest('button');if(!t)return;pm.close();if(t.dataset.i!=='x')open()};
+d.onclick=function(e){var t=e.target.closest('button');if(!t)return;
+if(t.dataset.r==='stats')return close();if(t.dataset.r==='theme')return theme();if(t.dataset.r==='calc')return d.querySelector('#calc').scrollIntoView({behavior:'smooth'});if(t.closest('#calc'))return;
+cur=+t.dataset.c;show();t.scrollIntoView({block:'nearest',inline:'center'});var f=all[cur<0?0:cur];if(f&&!f.hidden)scrollTo({top:f.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})};
+/* حاسبة العقوبة: b حظر، j سجن، m كتم (بالدقائق)، p حظر دائم، x إجراء بلا مدة. أول خيار هو الافتراضي */
+var P={'حظر يوم واحد':'b1440','حظر 3 أيام':'b4320','حظر من 3 إلى 30 يوماً':'b4320 b43200','حظر دائم لجميع الحسابات':'p','حظر 24 ساعة':'b1440','سجن 10 إلى 60 دقيقة':'j10 j30 j60',
+'الفصل من الفصيل و/أو سجن 30 دقيقة إلى حظر 3 أيام':'j30 b1440 b4320','سجن 45 دقيقة':'j45','حظر جميع الحسابات المرتبطة من 14 يوماً إلى دائم':'b20160 p','سحب العناصر والأموال + حظر من 30 يوماً إلى دائم':'b43200 p','حظر دائم لجميع الحسابات المرتبطة':'p','حظر 14 يوماً أو دائم لجميع الحسابات المرتبطة':'b20160 p','حسب تقدير الإدارة':'x','تغيير اللقب قسرًا؛ يختار اللاعب لقبًا جديدًا وإلا تعيّنه الإدارة':'x','تغيير اللقب قسرًا من قِبَل الإدارة':'x','حظر دائم للحساب المنقول':'p','حظر دائم للرابع وكل اللاحقة والمرتبطة':'p','حظر دائم لحسابات المخالف، وإغلاق المخترَق بإشعار المالك ثم إعادة تعيين كلمة مروره':'p','حظر دائم لجميع الحسابات المرتبطة بالمخالفين':'p',
+'سجن 20 دقيقة':'j20','سجن 10 دقائق':'j10','سجن 15 دقيقة':'j15','كتم الصوت والنص 30 دقيقة، أو سجن حتى 60 دقيقة':'m30 j60','سجن 30-60 دقيقة':'j30 j60','قطع الاتصال بالخادم':'x','سجن 60 دقيقة':'j60','حظر 12 ساعة':'b720','سجن 90 دقيقة':'j90','سجن 30 دقيقة':'j30','الفصل من الفصيل و/أو سجن 30 دقيقة، حتى حظر 3 أيام':'j30 b1440 b4320','من سجن 90 دقيقة إلى حظر 12 ساعة':'j90 b720',
+'من كتم 240 دقيقة إلى حظر 3 أيام':'m240 b4320','كتم الصوت والنص 240 دقيقة، أو حظر 3 أيام':'m240 b4320','من كتم الصوت والنص 240 دقيقة إلى حظر 7 أيام':'m240 b10080','كتم الصوت والنص 5-10 دقائق':'m5 m10','كتم الصوت والنص 10-30 دقيقة':'m10 m30','حظر 10 ساعات':'b600','كتم الصوت والنص 60 دقيقة':'m60','حظر جميع الحسابات المرتبطة حتى 30 يومًا':'b43200','حظر 10 أيام':'b14400','حظر المحرِّض 12 ساعة':'b720','حظر من يوم إلى 3 أيام':'b1440 b4320','كتم الصوت والنص 10 دقائق، أو حظر حتى 12 ساعة (حسب التكرار)':'m10 b720','كتم الصوت والنص 20 دقيقة':'m20','كتم الصوت والنص 10 دقائق':'m10','حظر من ساعة إلى 24 ساعة':'b60 b1440','تغيير قسري للاسم أو الوصف':'x','كتم النص والصوت للمدة المحددة في القاعدة المنتهَكة':'x','سجن 40 دقيقة':'j40','مصادرة الممتلكات أو حذف العصابة بلا استرداد':'x'};
+/* المعتمد عند الفريق */
+var OWN={CHAT1:'b1440',CHAT2:'b2880 b4320 m240',CHAT15:'b1440 b2880 b4320',RP14:'b1440 b2880 b4320 m60'};
+/* مدة مباشرة بدون خيارات */
+var FIX={RP5:'j30',RP6:'j30',RP11:'j45',RP13:'b1440',RP14:'b2880',RP16:'j90',CHAT2:'b2880',CHAT3:'b2880',CHAT4:'b4320',CHAT5:'m10',CHAT6:'m30',CHAT12:'b20160',CHAT15:'b1440',CHAT16:'m10'};
+var TY={b:'حظر',j:'سجن',m:'كتم'},cin=d.querySelector('#cin'),cout=d.querySelector('#cout'),picks={};
+function dur(n){function w(v,a,b,c){return v===1?a:v===2?b:v<11?v+' '+c:v+' '+a.split(' ')[0]}var o=[],x=Math.floor(n/1440),y=Math.floor(n%1440/60),z=n%60;if(x)o.push(w(x,'يوم واحد','يومان','أيام'));if(y)o.push(w(y,'ساعة','ساعتان','ساعات'));if(z)o.push(w(z,'دقيقة','دقيقتان','دقائق'));return o.join(' و')||'0'}
+function name(o){return o==='p'?'حظر دائم':o==='x'?'بلا مدة':TY[o[0]]+' '+dur(+o.slice(1))}
+function parse(v){var pre='',ok=[],bad=[];v.toUpperCase().replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/([A-Z])\s+(?=\d)/g,'$1').split(/[+,،\s]+|\/(?=[A-Z])/).forEach(function(t){if(!t)return;if(/^\d/.test(t))t=pre+t;var m=t.match(/^[A-Z]+/);if(m)pre=m[0];
+var f=R.filter(function(c){return c[0].split('/').indexOf(t)>=0||c[0]===t});if(f.length)ok.push({c:t,f:f});else bad.push(t)});return {ok:ok,bad:bad}}
+function calc(){var r=parse(cin.value),sum={b:0,j:0,m:0},by=[],perm=false,notes=[],html=r.bad.length?'<div class="bad">رمز غير معروف: '+r.bad.join('، ').replace(/[<>&]/g,'')+'</div>':'';
+r.ok.forEach(function(x,i){var k=x.c,s=picks[k]||(picks[k]={}),own=OWN[x.c],rule=x.f[s.r||0]||x.f[0],opts=(own||P[rule[2]]||'x').split(' '),o;if(FIX[x.c]&&opts.length>1)opts=[FIX[x.c]];o=opts.indexOf(s.o)>=0?s.o:opts[0];
+if(o==='p')perm=true;else if(o==='x')notes.push(x.c+': '+rule[2]);else{sum[o[0]]+=+o.slice(1);if(o[0]==='b')by.push(x.c)}
+if(/الفصل/.test(rule[2]))notes.push(x.c+': يضاف الفصل من الفصيل حسب الحالة');
+html+='<div class="ci"><header><b>'+nice(x.c)+'</b><span>'+name(o)+'</span></header>'+(x.f.length>1?'<button type="button" class="pick" data-menu="'+k+'"><span>'+rule[1]+'</span><i>▾</i></button>':'<div>'+rule[1]+'</div>')+(opts.length>1?'<div class="opts">'+opts.map(function(q){return '<button type="button" data-k="'+k+'" data-o="'+q+'" class="'+(q===o?'on':'')+'">'+name(q)+'</button>'}).join('')+'</div>':'')+'<div class="opts"><button type="button" data-del="'+x.c+'">✕ حذف</button></div></div>'});
+if(r.ok.length){var lines=perm?['حظر دائم']:['b','j','m'].filter(function(t){return sum[t]}).map(function(t){return TY[t]+' '+sum[t]+' دقيقة'+(sum[t]<60?'':' ('+dur(sum[t])+')')});
+var text=join_(r.ok.map(function(x){return x.c}))+' : '+(lines.join(' + ')||'بلا مدة');
+html+='<div class="tot"><small>مجموع العقوبة</small>'+(lines.length?lines:['بلا مدة']).map(function(l){return '<div>'+l+'</div>'}).join('')+notes.map(function(n){return '<small>'+n+'</small>'}).join('')+'<button type="button" class="main" data-copy="'+text+'">نسخ النتيجة</button>';
+if(sum.b&&!perm){var id=d.querySelector('#pid').value.replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'')||'id',cmd='/pban '+id+' '+sum.b+' '+join_(by);
+html+='<div dir="ltr" class="cmd">'+cmd+'</div><button type="button" class="main" data-copy="'+cmd+'">نسخ الأمر</button>'}
+html+='</div>'}
+cout.innerHTML=html}
+var cgrid=d.querySelector('#cgrid'),seen={};
+function codes(){return cin.value?cin.value.split('+'):[]}
+function mark(){var a=codes();[].forEach.call(cgrid.querySelectorAll('button'),function(k){var on=a.indexOf(k.dataset.code)>=0;k.setAttribute('aria-pressed',on);})}
+function nice(t){return /^(RP|AC)\d/.test(t)?t:t.charAt(0)+t.slice(1).toLowerCase()}
+function join_(l){var last='';return l.map(function(t){var m=t.match(/^([A-Za-z]+)(.*)$/);if(!m)return t;var same=m[1].toUpperCase()===last;last=m[1].toUpperCase();return same?m[2]:nice(t.toUpperCase())}).join('+')}
+var all_=[];R.forEach(function(c){c[0].split('/').forEach(function(t){if(!seen[t]){seen[t]=c[1];all_.push(t)}})});
+[['CHAT','الدردشة والتواصل'],['TCHAT','دردشة التداول'],['RP','لعب الأدوار'],['ABUSE','الانتهاكات الجسيمة'],['ALERT','التنبيه الإداري'],['NAME','الألقاب'],['AC','الحسابات']].forEach(function(g){
+var l=all_.filter(function(t){return t.replace(/[\d.]+$/,'')===g[0]}).sort(function(x,y){return parseFloat(x.slice(g[0].length))-parseFloat(y.slice(g[0].length))});if(!l.length)return;
+var h=document.createElement('div'),w=document.createElement('div');h.textContent=g[1];h.className='gh';w.className='gw';
+l.forEach(function(t){var k=document.createElement('button');k.type='button';k.dataset.code=t;k.textContent=nice(t);k.title=seen[t];k.className='vb';w.append(k)});cgrid.append(h,w)});
+cgrid.onclick=function(e){var k=e.target.closest('button');if(!k)return;var v=k.dataset.code,a=codes(),i=a.indexOf(v);if(i<0)a.push(v);else{a.splice(i,1);delete picks[v]}cin.value=a.join('+');mark();calc()};
+mark();
+d.querySelector('#pid').oninput=calc;
+var vm=document.createElement('dialog');vm.id='vm';d.querySelector('#calc').append(vm);
+function menu(code){var f=R.filter(function(c){return c[0].split('/').indexOf(code)>=0}),sel=(picks[code]&&picks[code].r)||0;
+vm.innerHTML='<header><b>'+nice(code)+'</b></header><div>'+f.map(function(c,n){return '<button type="button" class="it'+(n===sel?' on':'')+'" data-n="'+n+'"><span>'+c[1]+'</span><i></i></button>'}).join('')+'</div><footer><button type="button" data-x="1">إلغاء</button></footer>';
+vm.onclick=function(e){var t=e.target.closest('button');if(e.target===vm||(t&&t.dataset.x)){vm.close();return}if(t){picks[code]={r:+t.dataset.n};vm.close();calc()}};vm.showModal()}
+cout.onclick=function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.menu){menu(t.dataset.menu);return}if(t.dataset.del){cin.value=codes().filter(function(c){return c!==t.dataset.del}).join('+');delete picks[t.dataset.del];mark();calc();return}if(t.dataset.copy){var done=function(ok){t.textContent=ok?'تم النسخ':'تعذر النسخ'};try{navigator.clipboard.writeText(t.dataset.copy).then(function(){done(1)},function(){done(0)})}catch(_){done(0)}return}picks[t.dataset.k].o=t.dataset.o;calc()};
+cout.onchange=function(e){var k=e.target.dataset.k;picks[k]={r:+e.target.value};calc()};
+inp.oninput=show;
+var dock=document.getElementById('dock');
+if(dock)[['الإحصائيات','M4 20V11 M10 20V4 M16 20v-6 M21 20H3',close],['بحث','M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14z M16 16l5 5',function(){scrollTo({top:0});inp.focus()}],['نهاري / ليلي','M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5',theme,'add'],['للأعلى','M12 20V5 M6 11l6-6l6 6',function(){scrollTo({top:0,behavior:'smooth'})}]].forEach(function(a){
+var k=document.createElement('button');k.type='button';k.className='rk'+(a[3]?' '+a[3]:'');k.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+a[1]+'"/></svg></span>'+a[0];k.onclick=a[2];dock.append(k)});
+var b=document.createElement('button');b.type='button';b.id='penb';b.textContent='☰';b.setAttribute('aria-label','القائمة');b.onclick=function(){pm.showModal()};
+window.penBtn=b;document.getElementById('days').append(b)})();</script>
+<style id="nosel">
+*,*::before,*::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important}
+</style>
+<script>
+(function(){var field=function(t){t=t&&t.nodeType===1?t:t&&t.parentElement;return t&&t.closest('input,textarea,[contenteditable="true"]')};
+['selectstart','contextmenu','dragstart','copy','cut'].forEach(function(n){document.addEventListener(n,function(e){if(!field(e.target))e.preventDefault()},true)});})();
+</script>
+<style id="vm-look">
+/* نافذة المخالفة بنفس زجاج نوافذ الموقع */
+#vm,body.light #vm{width:min(340px,92vw);border:0;border-radius:32px;color:#fff;
+background:linear-gradient(160deg,#ffffff2b,#ffffff0a 45%,#ffffff14),color-mix(in srgb,var(--a,#d9782a) 18%,#140b0ab8);
+backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);
+box-shadow:inset 1px 1px 1px #ffffff80,inset -1px -1px 1px #ffffff33,inset 0 0 28px #ffffff12,0 30px 70px -18px #000}
+#vm::backdrop{background:#0007;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#vm header{justify-content:center;border:0;padding:20px 14px 6px;font-size:19px;font-weight:800}
+#vm>div{padding:10px 14px;min-height:0}
+#vm .it{justify-content:center;text-align:center;border:0;border-radius:22px;padding:13px 14px;margin-bottom:8px;font:700 14px/1.7 EM,AS,system-ui,sans-serif;
+background:linear-gradient(180deg,#ffffff1f,#ffffff08 55%,#ffffff12);box-shadow:inset 1px 1px 1px #ffffff52,inset -1px -1px 1px #ffffff1f}
+#vm .it i{display:none}
+#vm .it.on{background:linear-gradient(180deg,#ffffff59,#ffffff00 55%,#ffffff1f),var(--a,#d9782a)}
+#vm footer{padding:6px 14px 14px}
+#vm footer button{width:100%;min-height:46px;border:0;border-radius:22px;color:inherit;font:800 15px EM,AS,system-ui,sans-serif;background:linear-gradient(180deg,#ffffff1f,#ffffff0a);box-shadow:inset 1px 1px 1px #ffffff40,inset -1px -1px 1px #ffffff1a}
+body.light #vm{color:#1d2436;background:linear-gradient(160deg,#ffffffd9,#ffffff99 50%,#ffffffbf),color-mix(in srgb,var(--a,#d9782a) 25%,#fff8)}
+body.light #vm .it,body.light #vm footer button{background:linear-gradient(180deg,#ffffffe6,#ffffff80);box-shadow:inset 1px 1px 1px #fff,0 0 0 1px #1b223314}
+body.light #vm .it.on{background:var(--a,#d9782a);color:#fff}
+</style>
+<style>
+.fxn{cursor:pointer;user-select:none;-webkit-user-select:none}
+.wave2{position:fixed;z-index:999;width:92px;height:92px;margin:-46px 0 0 -46px;border:3px solid var(--a,#d9782a);border-radius:50%;pointer-events:none}
+</style>
+<script>
+/* تأثير Chico عند الضغط على الأسماء */
+(function(){var busy=false,SEL='.admins>div,.resp-card,#gate .by b,#foot b';
+document.querySelectorAll(SEL).forEach(function(x){x.classList.add('fxn');x.tabIndex=0;x.setAttribute('role','button')});
+function fx(box){if(busy)return;busy=true;setTimeout(function(){busy=false},1200);
+var g=box.closest('#gate'),gold='#f6ad5c';
+if(navigator.vibrate)navigator.vibrate([40,60,80]);
+var from=box;
+if(g){from=document.getElementById('glogo');
+from.animate([{scale:1,rotate:'0deg'},{scale:1.45,rotate:'200deg',filter:'drop-shadow(0 0 28px '+gold+')'},{scale:1,rotate:'360deg'}],{duration:1100,easing:'cubic-bezier(.3,1.4,.5,1)'});
+g.querySelectorAll('.card h2,.card p').forEach(function(e,i){e.animate([{translate:'0 0'},{translate:'0 -7px'},{translate:'0 0'}],{duration:500,delay:200+i*90,easing:'ease-in-out'})})}
+var r=from.getBoundingClientRect();
+[0,180,360].forEach(function(d){var w=document.createElement('i');w.className='wave2';w.style.left=(r.left+r.width/2)+'px';w.style.top=(r.top+r.height/2)+'px';(g||document.body).append(w);
+w.animate([{scale:1,opacity:.9},{scale:5,opacity:0}],{duration:800,delay:d,fill:'both',easing:'ease-out'}).onfinish=function(){w.remove()}})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(SEL);if(b)fx(b)});
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches(SEL)){e.preventDefault();fx(e.target)}})})();
 </script>
 </body>
 </html>
