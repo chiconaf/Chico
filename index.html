@@ -295,8 +295,10 @@ function icon(k,X,Y){
  x.save();x.shadowColor=acc()[1]+'99';x.shadowBlur=18;x.fillStyle=g;x.beginPath();x.arc(X,Y,26,0,7);x.fill();x.restore();
  x.save();x.translate(X-16.8,Y-16.8);x.scale(1.4,1.4);x.strokeStyle='#ffffff';x.lineWidth=2;x.lineCap='round';x.lineJoin='round';x.stroke(new Path2D(ICONS[k]));x.restore()}
 let EX=null;const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+let WARN=false;
+const low=()=>rows().filter(p=>p.r!=null&&p.r<S.target).sort((a,b)=>a.r-b.r);
 function draw(){
- const L=rows(),n=Math.max(L.length,1),tableH=460+n*59.7+19-385,H=Math.round(385+tableH+154);
+ const L=WARN?low():rows(),n=Math.max(L.length,1),tableH=460+n*59.7+19-385,H=Math.round(385+tableH+154);
  const K=Math.min(EX?EX.k:2,Math.sqrt((EX?(IOS?Math.min(EX.px,16e6):EX.px):16e6)/(1659*H))),W2=Math.floor(1659*K),H2=Math.floor(H*K);
  if(cv.width!=W2||cv.height!=H2){cv.width=W2;cv.height=H2}
  x.setTransform(K,0,0,K,0,0);x.imageSmoothingQuality='high';
@@ -316,7 +318,7 @@ function draw(){
  x.save();x.beginPath();x.arc(138,138,62,0,7);x.fillStyle=C('#1b2233');x.fill();x.clip();x.clearRect(76,76,124,124);
  if(logoImg){const k=Math.max(124/logoImg.width,124/logoImg.height);x.drawImage(logoImg,138-logoImg.width*k/2,138-logoImg.height*k/2,logoImg.width*k,logoImg.height*k)}else txt('★',138,140,64,900,acc()[1]);
  x.restore();x.beginPath();x.arc(138,138,62,0,7);x.strokeStyle=orange(.6);x.lineWidth=3;x.stroke();
- txt(S.title,524.5,140,64,900,'#dfe3ec','center',593);
+ txt(WARN?'إنذار الـ Helper':S.title,524.5,140,64,900,'#dfe3ec','center',593);
  box(849,103,721,71,30,'rgba(12,17,28,.8)',orange(.75));
  DAYS.forEach((d,i)=>{const X=[1513,1411,1310,1208,1107,1005,904][i];if(i==S.day){box(X-47,109,95,59,28,acc()[1],acc()[2])}txt(d,X,139,24,800,i==S.day?'#fefefe':'#c3c9d6')});
  if(glassy())[1414,1024,634,244].forEach(X=>box(X-182,234,364,138,26,'#ffffff0b'));else{x.fillStyle=C('#ffffff14');x.fillRect(90,224,1480,2);[439,829,1219].forEach(X=>x.fillRect(X,258,2,100))}
@@ -333,10 +335,10 @@ function draw(){
  box(50,385,1559,tableH,28,'rgba(17,23,38,.92)',orange(.75));
  x.fillStyle=C('#ffffff0a');x.beginPath();x.roundRect(52,387,1555,65,[26,26,0,0]);x.fill();
  txt('#',104,421,26,800,'#8d96aa');txt('الهيلبر',166,421,25,700,'#8d96aa','left');
- COLS.forEach(([,l,X,k])=>{const on=S.sort==k;txt(l,X,420,on?31:25,on?900:700,on?'#e9d9a0':'#8d96aa');if(on){x.fillStyle=C('#b9a66d');x.fillRect(X-32,441,64,4)}});
- txt('تذاكر 5 نجوم لهدف '+S.target.toFixed(2),1367,421,25,700,'#8d96aa');
- if(!L.length)txt('لا توجد أسماء لهذا اليوم',830,488,28,700,'#8d96aa');
- const medal=['#d9bb6c','#c3ccdb','#cf8f55'];
+ COLS.forEach(([,l,X,k])=>{const on=!WARN&&S.sort==k;txt(WARN&&k=='r'?'التقييم الحالي':l,X,420,on?31:25,on?900:700,on?'#e9d9a0':'#8d96aa');if(on){x.fillStyle=C('#b9a66d');x.fillRect(X-32,441,64,4)}});
+ txt(WARN?'التقييم المطلوب':'تذاكر 5 نجوم لهدف '+S.target.toFixed(2),1367,421,25,700,'#8d96aa');
+ if(!L.length)txt(WARN?'لا يوجد من تقييمه أقل من '+S.target.toFixed(2):'لا توجد أسماء لهذا اليوم',830,488,28,700,'#8d96aa');
+ const medal=WARN?[]:['#d9bb6c','#c3ccdb','#cf8f55'];
  L.forEach((p,i)=>{const y=460+i*59.7,c=y+27,m=medal[i];
   box(65,y,1529,53,18,m?m+'22':i%2?'#ffffff0b':'#ffffff06',m?m+'55':null,1.5);
   if(m){box(72,y+10,5,33,2,m)}
@@ -349,6 +351,7 @@ function draw(){
   const col=p.r==null?'#6d778c':tier(p.r);
   box(1033,y+6,110,42,20,col+'1c',col+'55',1.5);txt(p.r==null?'—':p.r.toFixed(2),1088,c+1,30,900,col);
   const k=p.r==null?null:need(p),ok=k===0,cc=ok?'#79b593':k==null?'#6d778c':'#cdb678';
+  if(WARN){box(1247,y+6,240,42,20,'#79b59314','#79b59344',1.5);txt(S.target.toFixed(2)+' فما فوق',1367,c+1,28,800,'#79b593');return}
   box(1287,y+6,160,42,20,cc+'14',cc+'44',1.5);
   txt(ok?'✓ محقق':k==null?'—':'★  +'+k.toLocaleString('en'),1367,c+1,28,800,cc)});
  const fy=385+tableH+25;box(50,fy,1559,71,24,'rgba(17,23,38,.92)',orange(.6));
@@ -405,18 +408,19 @@ const QUALITY=[
  {n:'دقة عالية',d:'مناسبة للديسكورد، وتفاصيل أوضح',mb:7,k:1.8,px:14e6},
  {n:'دقة عالية جداً',d:'غير مناسبة للديسكورد · ترسل كملف',mb:30,k:2.8,px:32e6,file:1},
  {n:'فائقة',d:'أعلى دقة · ترسل كملف فقط',mb:100,k:4,px:64e6,file:1}];
-function pickQuality(){let m=document.getElementById('res');
+let RESW=false;
+function pickQuality(w){RESW=w===true;let m=document.getElementById('res');
  if(!m){m=document.createElement('dialog');m.id='res';m.dir='rtl';m.innerHTML='<h3>اختر دقة الصورة</h3>'+QUALITY.map((q,i)=>`<div class="q${q.file?' file':''}"><div><b>${q.n} · ${q.mb} ميغا</b><span>${q.d}</span></div><button type="button" data-q="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>تحميل</button></div>`).join('')+'<button type="button" class="x">إلغاء</button>';
-  document.body.append(m);m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.close();if(b&&b.dataset.q)exportPng(QUALITY[b.dataset.q])}}
+  document.body.append(m);m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.close();if(b&&b.dataset.q)exportPng(QUALITY[b.dataset.q],RESW)}}
  m.showModal()}
-function exportPng(q){if(act.busy)return;act.busy=true;savedToast('يرجى الانتظار','جاري التنزيل…',true);
- setTimeout(async()=>{try{const name='helper-stats-'+(S.day+1)+'-'+q.mb+'MB.png',note='HLPR1:'+JSON.stringify(rows().map(({id,...p})=>p))+':HLPR-END';
+function exportPng(q,warn){if(act.busy)return;act.busy=true;savedToast('يرجى الانتظار','جاري التنزيل…',true);
+ setTimeout(async()=>{try{const name=(warn?'helper-warning-':'helper-stats-')+(S.day+1)+'-'+q.mb+'MB.png',note='HLPR1:'+JSON.stringify(rows().map(({id,...p})=>p))+':HLPR-END';
   let o=null;
   /* نرسم في لوحة منفصلة بالذاكرة (بدون كرت الشاشة) كي تبقى حركة الإشعار مستمرة، ونخفض الدقة إن لم تكفِ الذاكرة */
-  for(let f=1;!o&&f>.2;f*=.7){const sv=cv,sx=x;try{const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});cv=c;x=g;EX={k:q.k*f,px:q.px*f};draw();
-    if(g.getImageData(c.width>>1,c.height>>1,1,1).data[3])o=c}catch(e){}finally{cv=sv;x=sx;EX=null}}
+  for(let f=1;!o&&f>.2;f*=.7){const sv=cv,sx=x;try{const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});cv=c;x=g;EX={k:q.k*f,px:q.px*f};WARN=!!warn;draw();
+    if(g.getImageData(c.width>>1,c.height>>1,1,1).data[3])o=c}catch(e){}finally{cv=sv;x=sx;EX=null;WARN=false}}
   if(!o)throw 0;
-  await showPng(name,await encodePng(o,note,q.mb*1048576))}catch(e){document.getElementById('saved')?.remove();msg('تعذر إنشاء الصورة، جرّب دقة أقل')}finally{act.busy=false}},450)}
+  await showPng(name,await encodePng(o,note,q.mb*1048576));if(!warn&&document.getElementById('saved'))setTimeout(showTip,3500)}catch(e){document.getElementById('saved')?.remove();msg('تعذر إنشاء الصورة، جرّب دقة أقل')}finally{act.busy=false}},450)}
 const act={
  theme:()=>{S.theme=S.theme=='light'?'dark':'light';save();render()},
  undo,
@@ -550,7 +554,7 @@ var e=document.querySelectorAll('#dock span')[i];if(e)e.innerHTML='<svg viewBox=
 #dock button{text-shadow:0 1px 4px #000c}#dock svg{filter:drop-shadow(0 1px 3px #000c)}
 .light #dock{background:#ffffff40}.light #dock button{text-shadow:0 1px 4px #fff}.light #dock svg{filter:none}
 </style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="liqmap" x="0" y="0" result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="58" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="liqmap" x="0" y="0" result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <script>
 (function(){var d=document.getElementById('dock');if(!d||!window.ResizeObserver||!/Chrome|Chromium/.test(navigator.userAgent))return;
 new ResizeObserver(function(){var w=d.offsetWidth,h=d.offsetHeight;if(!w)return;
@@ -561,8 +565,8 @@ var m=Math.pow(Math.max(0,1+Math.min(sd,0)/B),2),i=(y*w+x)*4;
 im.data[i]=128-(px<0?-nx:nx)*m*127;im.data[i+1]=128-(py<0?-ny:ny)*m*127;im.data[i+2]=128;im.data[i+3]=255}
 g.putImageData(im,0,0);var f=document.getElementById('liqmap');f.setAttribute('width',w);f.setAttribute('height',h);f.setAttribute('href',c.toDataURL());
 d.style.backdropFilter='url(#liq) saturate(1.6)'}).observe(d);
-/* النهاري: نفس زجاج الليلي لكن بانكسار أخف (أقل من 24) كي لا ينقلب النص */
-var dm=document.querySelector('#liq feDisplacementMap');function bend(){dm.setAttribute('scale',document.querySelector('.light')?22:58)}
+/* نفس الانكسار في الليلي والنهاري (أقل من 24) كي لا ينقلب النص */
+var dm=document.querySelector('#liq feDisplacementMap');function bend(){dm.setAttribute('scale',22)}
 [document.documentElement,document.body].forEach(function(e){new MutationObserver(bend).observe(e,{attributes:true,attributeFilter:['class']})});bend()})();
 </script>
 <style>
@@ -1274,5 +1278,60 @@ box-shadow:inset 1px 1px 1px #ffffff80,inset -1px -1px 1px #ffffff33,inset 0 0 2
 .light #res .q button{color:#fff}
 @media(prefers-reduced-motion:reduce){#res[open]{animation:none}}
 </style>
+<style>
+/* زر الخطوط الثلاثة ولوحة الإنذار */
+#warn{width:min(720px,96vw);padding:12px!important;border-radius:26px!important}
+#warn h3{margin:4px 0 10px;text-align:center}
+#warn canvas{display:block;width:100%;height:auto;border-radius:14px}
+#warn .bar{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:0}
+#warn .bar button{flex:1;min-height:46px;border-radius:18px;font-weight:700}
+#warn .bar .main{background:var(--a,#d9782a);color:#fff;border:0}
+</style>
+<script>
+(function(){var m=document.createElement('button');m.type='button';m.id='burger';m.setAttribute('aria-label','من يحتاج تقييمه إلى تعديل');m.hidden=true;m.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.3v.2"/></svg><span>تقييمات تحتاج تعديل</span><b></b>';
+var d=document.createElement('dialog');d.id='warn';d.dir='rtl';document.body.append(m,d);
+m.onclick=function(){var c=document.createElement('canvas'),sv=cv,sx=x;
+ d.innerHTML='<h3>تقييم يحتاج إلى تعديل — '+DAYS[S.day]+' ('+low().length+')</h3>';
+ try{cv=c;x=c.getContext('2d');WARN=true;draw()}finally{cv=sv;x=sx;WARN=false}
+ var bar=document.createElement('div');bar.className='bar';
+ [['حفظ كصورة','main',function(){d.close();pickQuality(true)}],['إغلاق','',function(){d.close()}]].forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[0];b.className=o[1];b.onclick=o[2];bar.append(b)});
+ d.append(c,bar);d.showModal();d.scrollTop=0}})();
+</script>
+<style>
+/* علامة التحذير وبطاقتها */
+#burger{position:fixed;z-index:21;left:0;right:0;margin:auto;width:max-content;bottom:calc(94px + env(safe-area-inset-bottom,0px));direction:rtl;display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 8px 6px 14px;border:1px solid #ff8f8066;border-radius:99px;color:#fff;font-size:13px;font-weight:800;background:linear-gradient(160deg,#ffffff26,#ffffff05 50%),#3a0f0cf0;box-shadow:inset 0 1px 0 #ffffff4d,0 12px 28px -12px #000;animation:warn-glow 1.8s ease-in-out infinite}
+#burger[hidden]{display:none}
+#burger svg{width:22px;height:22px;fill:none;stroke:#ffb020;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#burger b{min-width:28px;height:28px;border-radius:99px;display:grid;place-items:center;background:#e5484d;font-size:13px}
+@keyframes warn-glow{50%{box-shadow:inset 0 1px 0 #ffffff4d,0 0 0 7px #e5484d26,0 0 26px #e5484d99}}
+.light #burger{color:#7a1418;background:#fffffff2;border-color:#e5484d80}.light #burger b{color:#fff}
+#tip{position:fixed;inset:auto;z-index:39;left:0;right:0;margin:0 auto;bottom:calc(158px + env(safe-area-inset-bottom,0px));box-sizing:border-box;width:min(340px,calc(100vw - 28px));overflow:visible;direction:rtl;text-align:right;padding:16px;border:1px solid #ffffff33;border-radius:26px;color:#fff;background:linear-gradient(160deg,#ffffff24,#ffffff05 45%,#ffffff0f),#24100ef7;box-shadow:inset 0 1px 0 #ffffff59,0 24px 54px -16px #000}
+#tip header{display:flex;align-items:center;gap:12px}#tip header>svg{flex:none;width:42px;height:42px;padding:9px;box-sizing:border-box;border-radius:14px;background:#ffb02024;fill:none;stroke:#ffb020;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#tip b{display:block;font-size:15px}#tip small{display:block;font-size:12px;opacity:.75}
+#tip ul{margin:12px 0;padding:0;list-style:none;max-height:min(180px,28vh);overflow:auto}
+#tip li{display:flex;justify-content:space-between;align-items:center;padding:7px 4px;border-top:1px solid #ffffff17;font-size:13px;font-weight:700}
+#tip li em{font-style:normal;padding:1px 10px;border-radius:99px;background:#e5484d2e;color:#ff9ea1}
+#tip button{width:100%;min-height:44px;border:0;border-radius:16px;font-weight:800;color:#fff;background:linear-gradient(180deg,#ffffff4d,#ffffff00 55%),var(--a,#d9782a);box-shadow:inset 0 1px 0 #ffffff80}
+#tip .arrow{position:absolute;left:50%;bottom:-9px;width:16px;height:16px;margin-left:-8px;rotate:45deg;background:#24100e;border:solid #ffffff33;border-width:0 1px 1px 0}
+.light #tip{color:#1d2436;background:#fffffffa;border-color:#1b223326}.light #tip li{border-color:#1b22331a}.light #tip li em{color:#b4232a}.light #tip .arrow{background:#fff;border-color:#1b223326}
+@media(prefers-reduced-motion:reduce){#burger{animation:none}}
+</style>
+<script>
+/* لا تظهر العلامة إلا بعد حفظ الصورة */
+var saved=false;
+function warnBadge(){var m=document.getElementById('burger'),n=low().length;m.hidden=!saved||!n;m.querySelector('b').textContent=n}
+new MutationObserver(function(){warnBadge();var t=document.getElementById('tip');if(t)t.remove()}).observe(document.getElementById('list'),{childList:true});
+function showTip(){saved=true;warnBadge();var L=low(),old=document.getElementById('tip');if(old)old.remove();if(!L.length)return;
+ var t=document.createElement('div');t.id='tip';t.setAttribute('role','status');
+ t.innerHTML='<header><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.3v.2"/></svg><div><b>يوجد تقييمات تحتاج إلى رفع</b><small></small></div></header><ul></ul><button type="button">عرض لوحة الإنذار</button><i class="arrow"></i>';
+ t.querySelector('small').textContent=L.length+' أشخاص تقييمهم أقل من '+S.target.toFixed(2);
+ if(L.length>10||L.length<3)t.querySelector('small').textContent='عدد من تقييمهم أقل من '+S.target.toFixed(2)+': '+L.length;
+ L.forEach(function(q){var li=document.createElement('li'),n=document.createElement('span'),r=document.createElement('em');n.textContent=q.name;r.textContent=q.r.toFixed(2);li.append(n,r);t.querySelector('ul').append(li)});
+ document.body.append(t);if(t.showPopover){t.popover='manual';t.showPopover()}
+ t.animate([{opacity:0,transform:'translateY(30px) scale(.94)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.22,1.2,.36,1)'});
+ var timer=setTimeout(close,10000);
+ function close(){clearTimeout(timer);t.animate([{opacity:1},{opacity:0,transform:'translateY(20px)'}],{duration:300,fill:'forwards'}).onfinish=function(){t.remove()}}
+ t.querySelector('button').onclick=function(){close();document.getElementById('burger').click()}}
+</script>
 </body>
 </html>
