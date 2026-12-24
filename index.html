@@ -820,11 +820,21 @@ async function askClaude(sample,file,isPdf){
  return out;
 }
 
+/* تكبير الصورة وتحويلها لأسود على أبيض قبل القراءة */
+async function prep(file){
+ const img=await createImageBitmap(file),k=Math.min(3,Math.max(1,2200/img.width),4000/img.height),c=document.createElement('canvas');
+ c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);
+ const im=g.getImageData(0,0,c.width,c.height),d=im.data;let sum=0;
+ for(let i=0;i<d.length;i+=4){d[i]=.299*d[i]+.587*d[i+1]+.114*d[i+2];sum+=d[i]}
+ const dark=sum/(d.length/4)<128;
+ for(let i=0;i<d.length;i+=4){const v=dark?255-d[i]:d[i];d[i]=d[i+1]=d[i+2]=v}
+ g.putImageData(im,0,0);return c;
+}
 let worker=null;
 async function ocr(src){
  await load(OCR);
  if(!worker)worker=await Tesseract.createWorker(['ara','eng']);
- return (await worker.recognize(src)).data.text;
+ return (await worker.recognize(src instanceof Blob?await prep(src):src)).data.text;
 }
 async function readPdf(file){
  await load(PDF+'pdf.min.js');await load(PDF+'pdf.worker.min.js');
@@ -846,8 +856,8 @@ async function readPdf(file){
 }
 
 const L={t:'التذاكر',f:'الفلاغ',r:'التقييم',d:'أيام',h:'ساعات',m:'دقائق'};
-function review(found){
- modal('<h3>مراجعة قبل الإضافة — '+DAYS[S.day]+'</h3><p class="hint">تأكد من الأسماء والأرقام. الخانة الفارغة لا تغيّر القيمة الحالية. لحذف سطر امسح اسمه.</p><div id="rv"></div><label style="margin-top:10px"><input id="rm" type="checkbox" checked style="width:auto;margin-inline-end:6px">احذف من كل الأيام الأسماء غير الموجودة في الورقة</label><p class="hint" id="gone"></p>',()=>{
+function review(found,trusted){
+ modal('<h3>مراجعة قبل الإضافة — '+DAYS[S.day]+'</h3><p class="hint">تأكد من الأسماء والأرقام. الخانة الفارغة لا تغيّر القيمة الحالية. لحذف سطر امسح اسمه.</p><div id="rv"></div><label style="margin-top:10px"><input id="rm" type="checkbox" '+(trusted?'checked':'')+' style="width:auto;margin-inline-end:6px">احذف من كل الأيام الأسماء غير الموجودة في الورقة</label><p class="hint" id="gone"></p>',()=>{
   const keepSet=listed();if(!keepSet.size)return false;
   if(document.getElementById('rm').checked)S.data=S.data.map(a=>a.filter(o=>keepSet.has(key(o.name))));
   document.querySelectorAll('#rv .it').forEach(row=>{
@@ -883,7 +893,7 @@ input.onchange=async()=>{
    found.push(...(sample?await askClaude(sample,file,isPdf):parse(isPdf?await readPdf(file):await ocr(file))));
   }
   say('');
-  if(found.length)review(found);else msg('لم أجد أسماء وأرقاماً. اجعل كل شخص في سطر: الاسم ثم التذاكر ثم الفلاغ ثم التقييم');
+  if(found.length)review(found,!!sample);else msg('لم أجد أسماء وأرقاماً. اجعل كل شخص في سطر: الاسم ثم التذاكر ثم الفلاغ ثم التقييم');
  }catch(e){msg(e.message==='net'?'تعذر تحميل أداة القراءة، تحقق من الإنترنت':'تعذرت قراءة الملف ('+(e.code||e.message||'?')+')')}
  btn.disabled=false;
 };
