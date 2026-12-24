@@ -205,7 +205,7 @@ async function sync(){let db=null;try{db=window.claude?.use?await window.claude.
   else if(!s.exists&&!ready&&hadLocal)dirty=true;
   ready=true;document.body.classList.remove('wait');push()},()=>{clearTimeout(slow);document.body.classList.remove('wait');ref=null;msg('الحفظ في الموقع غير متاح، التعديلات تبقى في هذا الجهاز')})}
 const $=id=>document.getElementById(id);let cv=$('c'),x=cv.getContext('2d');const dlg=$('dlg');
-const msg=t=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',5000)};
+const msg=t=>{const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('show'),3000)};
 const save=(shared)=>{local();if(shared){const now=JSON.stringify(pick());if(now===last)return;hist.push(last);if(hist.length>20)hist.shift();last=now;keep();dirty=true;push()}};
 const mins=p=>p.d*1440+p.h*60+p.m;
 const rows=()=>[...S.data[S.day]].sort((a,b)=>{const v=p=>S.sort=='dur'?mins(p):S.sort=='f'?p.f:S.sort=='r'?(p.r??-1):p.t;return v(b)-v(a)});
@@ -406,7 +406,7 @@ const QUALITY=[
  {n:'دقة عالية جداً',d:'غير مناسبة للديسكورد · ترسل كملف',mb:30,k:2.8,px:32e6,file:1},
  {n:'فائقة',d:'أعلى دقة · ترسل كملف فقط',mb:100,k:4,px:64e6,file:1}];
 function pickQuality(){let m=document.getElementById('res');
- if(!m){m=document.createElement('dialog');m.id='res';m.dir='rtl';m.innerHTML='<h3>اختر دقة الصورة</h3>'+QUALITY.map((q,i)=>`<div class="q${q.file?' file':''}"><div><b>${q.n} · ${q.mb} ميغا</b><span>${q.d}</span></div><button type="button" data-q="${i}">تحميل</button></div>`).join('')+'<button type="button" class="x">إلغاء</button>';
+ if(!m){m=document.createElement('dialog');m.id='res';m.dir='rtl';m.innerHTML='<h3>اختر دقة الصورة</h3>'+QUALITY.map((q,i)=>`<div class="q${q.file?' file':''}"><div><b>${q.n} · ${q.mb} ميغا</b><span>${q.d}</span></div><button type="button" data-q="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>تحميل</button></div>`).join('')+'<button type="button" class="x">إلغاء</button>';
   document.body.append(m);m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.close();if(b&&b.dataset.q)exportPng(QUALITY[b.dataset.q])}}
  m.showModal()}
 function exportPng(q){if(act.busy)return;act.busy=true;savedToast('يرجى الانتظار','جاري التنزيل…',true);
@@ -1216,5 +1216,63 @@ body.light>#claws i svg{filter:drop-shadow(0 1px 2px #7a2a0055)}
 @media(prefers-reduced-motion:reduce){#claws g{animation:none;opacity:.5}}
 </style>
 <div id="claws" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id='cg' x1='1' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffd9a0'/><stop offset='.45' stop-color='#ff7a1a'/><stop offset='1' stop-color='#a3300a' stop-opacity='.2'/></linearGradient></defs></svg><i><svg viewBox="0 0 220 240"><g><path fill='url(#cg)' d='M112 30Q89 126 26 202Q69 116 112 30Z'/><path fill='#fff0d2' d='M112 30Q81 122 26 202Q77 120 112 30Z'/></g><g><path fill='url(#cg)' d='M160 6Q130 116 60 206Q110 106 160 6Z'/><path fill='#fff0d2' d='M160 6Q122 112 60 206Q118 110 160 6Z'/></g><g><path fill='url(#cg)' d='M202 34Q181 126 120 198Q161 116 202 34Z'/><path fill='#fff0d2' d='M202 34Q173 122 120 198Q169 120 202 34Z'/></g></svg></i><i><svg viewBox="0 0 220 240"><g><path fill='url(#cg)' d='M112 30Q89 126 26 202Q69 116 112 30Z'/><path fill='#fff0d2' d='M112 30Q81 122 26 202Q77 120 112 30Z'/></g><g><path fill='url(#cg)' d='M160 6Q130 116 60 206Q110 106 160 6Z'/><path fill='#fff0d2' d='M160 6Q122 112 60 206Q118 110 160 6Z'/></g><g><path fill='url(#cg)' d='M202 34Q181 126 120 198Q161 116 202 34Z'/><path fill='#fff0d2' d='M202 34Q173 122 120 198Q169 120 202 34Z'/></g></svg></i><i><svg viewBox="0 0 220 240"><g><path fill='url(#cg)' d='M112 30Q89 126 26 202Q69 116 112 30Z'/><path fill='#fff0d2' d='M112 30Q81 122 26 202Q77 120 112 30Z'/></g><g><path fill='url(#cg)' d='M160 6Q130 116 60 206Q110 106 160 6Z'/><path fill='#fff0d2' d='M160 6Q122 112 60 206Q118 110 160 6Z'/></g><g><path fill='url(#cg)' d='M202 34Q181 126 120 198Q161 116 202 34Z'/><path fill='#fff0d2' d='M202 34Q173 122 120 198Q169 120 202 34Z'/></g></svg></i><i><svg viewBox="0 0 220 240"><g><path fill='url(#cg)' d='M112 30Q89 126 26 202Q69 116 112 30Z'/><path fill='#fff0d2' d='M112 30Q81 122 26 202Q77 120 112 30Z'/></g><g><path fill='url(#cg)' d='M160 6Q130 116 60 206Q110 106 160 6Z'/><path fill='#fff0d2' d='M160 6Q122 112 60 206Q118 110 160 6Z'/></g><g><path fill='url(#cg)' d='M202 34Q181 126 120 198Q161 116 202 34Z'/><path fill='#fff0d2' d='M202 34Q173 122 120 198Q169 120 202 34Z'/></g></svg></i></div>
+<style>
+/* رسالة الوضع: ظهور واختفاء تدريجي ومسافات متساوية */
+#colors{margin:8px 0!important}
+#msg{height:0;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden;text-align:center;line-height:24px;font-weight:700;opacity:0;transform:translateY(-6px);transition:opacity .5s ease,transform .5s ease,height .5s ease,margin .5s ease}
+#msg.show{height:24px;margin:0 0 8px!important;opacity:1;transform:none}
+#c{margin-top:0!important}
+</style>
+<script>
+/* مؤثرات صوتية مولّدة داخل الصفحة */
+(function(){var AC=window.AudioContext||window.webkitAudioContext,a=null;if(!AC)return;
+/* كل نوتة: تردد البداية، تردد النهاية، التأخير، المدة، القوة، الشكل */
+var FX={tap:[[520,380,0,.06,.12]],day:[[660,880,0,.09,.11]],add:[[440,660,0,.1,.13],[880,880,.08,.14,.09]],
+open:[[300,620,0,.16,.09]],close:[[560,280,0,.14,.08]],del:[[240,120,0,.2,.14,'triangle']],
+done:[[784,784,0,.18,.13],[1175,1175,.1,.4,.11]],err:[[190,170,0,.13,.1,'square'],[150,130,.14,.18,.1,'square']]};
+function play(n){try{a=a||new AC();if(a.state==='suspended')a.resume();
+FX[n].forEach(function(f){var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+f[2];o.type=f[5]||'sine';
+o.frequency.setValueAtTime(f[0],t);o.frequency.exponentialRampToValueAtTime(f[1],t+f[3]);
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(f[4],t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+f[3]);
+o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+f[3]+.02)})}catch(e){}}
+/* صوت التحرك: ضجيج يمر بمرشح يرتفع ثم يهبط */
+function move(down,len){len=len||.32;var from=down?2600:350,to=down?350:2600;try{a=a||new AC();if(a.state==='suspended')a.resume();
+var t=a.currentTime,buf=a.createBuffer(1,a.sampleRate*len,a.sampleRate),d=buf.getChannelData(0),n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=buf;f.type='bandpass';f.Q.value=1.4;
+f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+len);
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+len*.45);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+n.connect(f);f.connect(g);g.connect(a.destination);n.start(t)}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,#c,#wheel');if(!b||!e.isTrusted)return;
+ if(b.closest('#dock')&&!b.classList.contains('add')){var to=({'اللوحة':'c','الأعضاء':'q'})[b.textContent.trim()],el=to&&document.getElementById(to);move(el?el.getBoundingClientRect().top>0:false,.55);return}
+ if(b.id==='c'){var R=b.getBoundingClientRect(),k=1659/R.width,X=(e.clientX-R.left)*k,T=(e.clientY-R.top)*k,Y=T>382?T-24:T;
+  if((Y>100&&Y<178&&X>850)||(Y>388&&Y<455)||(Y>=460&&Math.floor((Y-460)/59.7)<document.querySelectorAll('#list .row').length))move();return}
+ if(b.id==='go'){if(document.getElementById('pw').value.trim()!=='Chico')play('err');return}
+ var t=b.textContent.trim();
+ play(b.id==='del'||/حذف|تصفير/.test(t)?'del':b.closest('#days')?'day':b.id==='no'||/إلغاء/.test(t)?'close':b.classList.contains('add')||b.dataset.a==='add'?'add':b.closest('#dock,#tools,#list')?'open':'tap')},true);
+var st=window.savedToast;if(st)window.savedToast=function(x,y,wait){if(!wait)play('done');return st.apply(this,arguments)};
+})();
+</script>
+<style>
+/* نافذة دقة الصورة: زجاج */
+#res{padding:18px 14px 14px!important;border:0!important;border-radius:32px!important;color:#fff;
+background:linear-gradient(160deg,#ffffff2b,#ffffff0a 45%,#ffffff14),color-mix(in srgb,var(--a,#d9782a) 18%,#140b0ab8)!important;
+backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);
+box-shadow:inset 1px 1px 1px #ffffff80,inset -1px -1px 1px #ffffff33,inset 0 0 28px #ffffff12,0 30px 70px -18px #000}
+#res::backdrop{background:#0007;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
+#res[open]{animation:res-in .38s cubic-bezier(.22,1.2,.36,1)}
+@keyframes res-in{from{opacity:0;transform:translateY(24px) scale(.95)}}
+#res h3{font-size:19px;font-weight:800;margin:2px 0 16px}
+#res .q{border:0;border-radius:22px;padding:13px 14px;background:linear-gradient(180deg,#ffffff1f,#ffffff08 55%,#ffffff12);box-shadow:inset 1px 1px 1px #ffffff52,inset -1px -1px 1px #ffffff1f,0 10px 22px -14px #000}
+#res .q b{font-weight:800}#res .q span{margin-top:3px}
+#res .q button{display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 16px;background:linear-gradient(180deg,#ffffff59,#ffffff00 55%,#ffffff1f),var(--a,#d9782a)!important;box-shadow:inset 1px 1px 1px #ffffff8c,0 8px 20px -8px var(--a,#d9782a)!important}
+#res svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#res .x{min-height:46px;border:0!important;border-radius:22px;color:inherit;font-weight:800;background:linear-gradient(180deg,#ffffff1f,#ffffff0a)!important;box-shadow:inset 1px 1px 1px #ffffff40,inset -1px -1px 1px #ffffff1a}
+#res button:active{transform:scale(.96)}
+.light #res{color:#1d2436;background:linear-gradient(160deg,#ffffffd9,#ffffff99 50%,#ffffffbf),color-mix(in srgb,var(--a,#d9782a) 25%,#fff8)!important;box-shadow:inset 1px 1px 2px #fff,inset -1px -1px 2px #fff,0 26px 60px -22px #1b2233a6}
+.light #res::backdrop{background:#1b223340}
+.light #res .q,.light #res .x{background:linear-gradient(180deg,#ffffffe6,#ffffff80)!important;box-shadow:inset 1px 1px 1px #fff,0 0 0 1px #1b223314,0 10px 22px -16px #1b2233}
+.light #res .q button{color:#fff}
+@media(prefers-reduced-motion:reduce){#res[open]{animation:none}}
+</style>
 </body>
 </html>
