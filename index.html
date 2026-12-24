@@ -365,6 +365,13 @@ async function padPng(b,note='',target=5*1048576){const extra=target-b.size-12;i
  const T=new Uint32Array(256).map((_,n)=>{let k=n;for(let i=0;i<8;i++)k=k&1?0xedb88320^(k>>>1):k>>>1;return k});
  let r=0xffffffff;for(let i=4;i<extra+8;i++)r=T[(r^c[i])&255]^(r>>>8);v.setUint32(extra+8,(r^0xffffffff)>>>0);
  return new Blob([u.subarray(0,u.length-12),c,u.subarray(u.length-12)],{type:'image/png'})}
+async function packPng(c,note){const blob=c=>c.convertToBlob?c.convertToBlob({type:'image/png'}):new Promise(r=>c.toBlob(r,'image/png')),MAX=5*1048576-12;
+ let out=c,f=1,b=await blob(c);
+ while(b&&b.size>MAX){f*=Math.sqrt(MAX*.95/b.size);const w=Math.round(c.width*f),h=Math.round(c.height*f);out=typeof document=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});const q=out.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,w,h);b=await blob(out)}
+ if(!b)throw 0;return padPng(b,note)}
+async function encodePng(o,note){try{const url=URL.createObjectURL(new Blob([padPng+';'+packPng+';onmessage=async e=>{try{const m=e.data.bmp,c=new OffscreenCanvas(m.width,m.height);c.getContext("2d").drawImage(m,0,0);postMessage(await packPng(c,e.data.note))}catch(_){postMessage(null)}}'],{type:'text/javascript'})),w=new Worker(url),bmp=await createImageBitmap(o);
+  try{const b=await new Promise((ok,no)=>{const t=setTimeout(no,20000);w.onmessage=e=>{clearTimeout(t);e.data?ok(e.data):no()};w.onerror=()=>{clearTimeout(t);no()};w.postMessage({bmp,note},[bmp])});return b}finally{w.terminate();URL.revokeObjectURL(url)}}
+ catch(e){return packPng(o,note)}}
 /* الحفظ مباشرة بدون نافذة معاينة: تنزيل ثم إشعار */
 async function showPng(name,b){if(await saveFile(name,b))savedToast();else document.getElementById('saved')?.remove()}
 const act={
@@ -382,13 +389,10 @@ const act={
   $('ti').value=S.title;$('tg').value=S.target},
  clear:()=>modal(`<h3>تصفير أرقام ${DAYS[S.day]}؟</h3><p class="hint">الأسماء تبقى. اضغط حفظ للتأكيد.</p>`,()=>{S.data[S.day]=S.data[S.day].map(p=>blank(p.id,p.name))}),
  png:()=>{if(act.busy)return;act.busy=true;savedToast('يرجى الانتظار','جاري التنزيل…',true);setTimeout(()=>{const name='helper-stats-'+(S.day+1)+'.png';
-  EX=true;draw();const o=document.createElement('canvas'),k=Math.min((IOS?2880:4320)/cv.width,Math.sqrt((IOS?16e6:36e6)/(cv.width*cv.height)));o.width=Math.round(cv.width*k);o.height=Math.round(cv.height*k);const g=o.getContext('2d');
-  g.imageSmoothingQuality='high';g.drawImage(cv,0,0,o.width,o.height);EX=false;draw();
-  /* الحجم النهائي 5 ميغابايت: إذا كانت الصورة أكبر (كالتصميم الزجاجي) تُصغَّر أبعادها قليلاً حتى تناسبه */
-  (async()=>{const blob=c=>new Promise(r=>c.toBlob(r,'image/png')),MAX=5*1048576-12;
-   let c=o,f=1,b=await blob(c);
-   while(b&&b.size>MAX){f*=Math.sqrt(MAX*.95/b.size);c=document.createElement('canvas');c.width=Math.round(o.width*f);c.height=Math.round(o.height*f);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(o,0,0,c.width,c.height);b=await blob(c)}
-   if(!b)throw 0;b=await padPng(b,'HLPR1:'+JSON.stringify(rows().map(({id,...p})=>p))+':HLPR-END');showPng(name,b,c.width+'×'+c.height+'، '+(b.size/1048576).toFixed(2)+' MB')})().catch(()=>{$('saved')?.remove();msg('تعذر إنشاء الصورة')}).finally(()=>{act.busy=false})},80)},
+  /* ننسخ اللوحة المرسومة على الشاشة (بلا إعادة رسم)، والضغط يتم في الخلفية كي لا تتوقف الحركة */
+  const o=document.createElement('canvas');o.width=Math.min(2074,cv.width);o.height=Math.round(cv.height*o.width/cv.width);const g=o.getContext('2d');
+  g.imageSmoothingQuality='high';g.drawImage(cv,0,0,o.width,o.height);
+  (async()=>{const note='HLPR1:'+JSON.stringify(rows().map(({id,...p})=>p))+':HLPR-END',b=await encodePng(o,note);await showPng(name,b)})().catch(()=>{$('saved')?.remove();msg('تعذر إنشاء الصورة')}).finally(()=>{act.busy=false})},450)},
  backup:()=>{modal('<h3>النسخة الاحتياطية</h3><p class="hint">صدّر بياناتك لحفظها أو نقلها إلى جهاز آخر، ثم استوردها من هنا.</p><button type="button" id="ex">تصدير الملف</button><label style="margin-top:10px">استيراد ملف<input id="im" type="file" accept=".json,application/json"></label>',()=>{});
   $('ex').onclick=()=>saveFile('helper-stats.json',new Blob([JSON.stringify(S)],{type:'application/json'}));
   $('im').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!valid(o))throw 0;
@@ -698,21 +702,43 @@ function add(c,t){var e=document.createElement('small');e.className=c;e.textCont
 by.append(respCard());by.append(adminRow())})();
 </script>
 <style>
-#saved{position:fixed;inset:auto;top:calc(14px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;margin:0;box-sizing:border-box;width:min(340px,92vw);direction:rtl;display:flex;align-items:center;gap:12px;padding:12px 14px;overflow:hidden;border:1px solid #ffffff1f;border-radius:18px;color:#f3f1ee;background:#1b1412f2;box-shadow:0 16px 40px -12px #000d;z-index:40}
-#saved svg{flex:none;width:38px;height:38px;padding:9px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--a,#d9782a) 20%,transparent);fill:none;stroke:var(--a,#d9782a);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-#saved b{display:block;font-size:14px;font-weight:700}
-#saved span{display:block;font-size:12px;color:#a7a3ad;margin-top:2px}
-#saved i{position:absolute;bottom:0;right:0;left:0;height:2px;background:var(--a,#d9782a);transform-origin:right}
-.light #saved{color:#1d2436;background:#fffffff5;border-color:#0000001a}.light #saved span{color:#667085}
+#saved{position:fixed;inset:auto;top:calc(14px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;margin:0;box-sizing:border-box;width:min(340px,92vw);direction:rtl;display:flex;align-items:center;gap:14px;padding:14px 16px 16px;overflow:hidden;isolation:isolate;border:1px solid #ffffff40;border-radius:24px;color:#fff;z-index:40;
+background:linear-gradient(160deg,#ffffff29,#ffffff08 45%,#ffffff14),color-mix(in srgb,var(--a,#d9782a) 34%,#140806f2);
+box-shadow:inset 0 1px 0 #ffffff66,0 18px 44px -14px #000c,0 0 34px -10px var(--a,#d9782a)}
+#saved::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:0;width:45%;background:linear-gradient(105deg,#0000,#ffffff3d,#0000);transform:translateX(-120%);animation:sv-shine 1.8s ease-in-out infinite;will-change:transform}
+#saved .ic{flex:none;position:relative;width:42px;height:42px;border-radius:50%;background:linear-gradient(180deg,#ffffff40,#ffffff0d),var(--a,#d9782a);box-shadow:inset 0 1px 0 #ffffff80,0 0 18px -2px var(--a,#d9782a)}
+#saved .ic::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #ffffff2e;border-top-color:#fff;animation:sv-spin .8s linear infinite;will-change:transform}
+#saved svg{position:absolute;inset:9px;width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#saved svg{animation:sv-drop 1s ease-in-out infinite;will-change:transform}#saved .ok{opacity:0;stroke-dasharray:24;stroke-dashoffset:24}
+#saved b{display:block;font-size:14px;font-weight:700}#saved span{display:block;font-size:12px;color:#ffffffc7;margin-top:2px}
+#saved i{position:absolute;bottom:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,#0000,#fff,#0000);transform:translateX(-100%);animation:sv-run 1.1s linear infinite;will-change:transform}
+#saved.done::after{animation-iteration-count:1}
+#saved.done .ic::before{animation:none;border-color:#fff6;transition:border-color .3s}
+#saved.done svg{animation:none}
+#saved.done .dl{opacity:0;transition:opacity .2s}
+#saved.done .ok{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .5s .1s ease-out}
+#saved.done .ic{animation:sv-pop .5s cubic-bezier(.3,1.7,.5,1)}
+#saved.done i{animation:sv-left 3s linear forwards;transform-origin:right;background:#fffc}
+.light #saved{color:#1d2436;border-color:#fff;background:linear-gradient(160deg,#ffffffd9,#ffffff73),color-mix(in srgb,var(--a,#d9782a) 45%,#fff9);box-shadow:inset 0 1px 0 #fff,0 16px 36px -16px #1b223380,0 0 30px -12px var(--a,#d9782a)}
+.light #saved span{color:#4a536b}.light #saved i{background:linear-gradient(90deg,#0000,var(--a,#d9782a),#0000)}.light #saved.done i{background:var(--a,#d9782a)}
+@keyframes sv-spin{to{transform:rotate(360deg)}}
+@keyframes sv-shine{to{transform:translateX(320%)}}
+@keyframes sv-run{to{transform:translateX(100%)}}
+@keyframes sv-left{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes sv-drop{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@keyframes sv-pop{50%{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){#saved::after,#saved svg{animation:none}}
 </style>
 <script>
-function savedToast(title,sub,wait){var t=document.getElementById('saved');if(t)t.remove();t=document.createElement('div');t.id='saved';t.setAttribute('role','status');
-t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b></b><span></span></div><i></i>';t.querySelector('b').textContent=title||'تم حفظ الصورة';t.querySelector('span').textContent=sub||'شكراً لجهودك';document.body.append(t);
+function savedToast(title,sub,wait){var t=document.getElementById('saved');
+if(t&&t.dataset.out){t.remove();t=null}
+if(!t){t=document.createElement('div');t.id='saved';t.setAttribute('role','status');
+t.innerHTML='<div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dl" d="M12 4v12M6.5 11l5.5 5.5 5.5-5.5"/><path class="ok" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div><b></b><span></span></div><i></i>';document.body.append(t);
 if(t.showPopover){t.popover='manual';t.showPopover()}
-t.animate([{opacity:0,transform:'translateY(-16px) scale(.96)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+t.animate([{opacity:0,transform:'translateY(-70px) scale(.9)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1.25,.36,1)'})}
+t.querySelector('b').textContent=title||'تم حفظ الصورة';t.querySelector('span').textContent=sub||'شكراً لجهودك';t.classList.toggle('done',!wait);
 if(wait)return;
-t.querySelector('i').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:3200,fill:'forwards'});
-setTimeout(function(){t.animate([{opacity:1},{opacity:0,transform:'translateY(-12px)'}],{duration:250,fill:'forwards'}).onfinish=function(){t.remove()}},3200)}
+setTimeout(function(){t.dataset.out=1;t.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-40px) scale(.94)'}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=function(){t.remove()}},3000)}
 </script>
 <style>
 /* tidier arrangement */
