@@ -2173,51 +2173,52 @@ function pale(c){var n=parseInt(c.slice(1,7),16);return (n>>16)*.299+(n>>8&255)*
 /* صورة الجدول الأسبوعي الثابت؛ hits مناطق الضغط */
 var hits=[];
 function sheet(k,live){if(design==='classic')return classic(k);
-var W=1080,P=36,lk=S_.look||{},dk=!document.body.classList.contains('light'),F='EM,AS,system-ui,sans-serif';
+/* الحديث: نفس قياس الرسمي تماما */
+var ref=classic(1),RW=ref.width,RH=ref.height;
+var P=28,G=12,PER=6,lk=S_.look||{},dk=!document.body.classList.contains('light'),F='EM,AS,system-ui,sans-serif';
 var site=getComputedStyle(d).getPropertyValue('--ac').trim(),ac=lk.f||(/^#[0-9a-f]{6}$/i.test(site)?site:'#d9782a');
-var BG=dk?'#0f1116':'#f4f5f8',CARD=dk?'#191c23':'#ffffff',ALT=dk?'#1e222a':'#f9fafc',INK=dk?'#f3f4f7':'#171c28',MUT=dk?'#8b92a3':'#6b7386',LINE=dk?'#ffffff14':'#1b223317';
+var BG=dk?'#0f1116':'#f4f5f8',CARD=dk?'#191c23':'#ffffff',INK=dk?'#f3f4f7':'#171c28',MUT=dk?'#8b92a3':'#6b7386',LINE=dk?'#ffffff14':'#1b223317';
 var HC=lk.h||'#4f9d45',MC=lk.m||'#7c63c4',list=S_.week[0];
 var c=document.createElement('canvas'),x=c.getContext('2d'),ar=lang==='ar',tr=function(a,b){return ar?a:b},gt=function(t){return ar&&GT[t]||t};
+x.font='800 17px '+F;
+/* توزيع العناصر؛ إن زاد المحتوى يصغر كله ليبقى القياس ثابتا */
+var W=RW,H,cw,rowH,TOP=176,teamTop,teams,teamRows,need;
+for(;;W*=1.04){H=W*RH/RW;cw=(W-P*2-G*(PER-1))/PER;
+rowH=[];for(var s=0;s<12;s+=PER)rowH.push(70+Math.max.apply(null,[4].concat(list.slice(s,s+PER).map(function(l){return l.length})))*40);
+teamTop=TOP+rowH.reduce(function(a,b){return a+b+G},0)+6;
+var per=Math.min(4,Math.max(1,S_.groups.length)),tw=(W-P*2-G*(per-1))/per;
+teams=S_.groups.map(function(g,gi){var w=tw-28,lines=[[]],u=0;g.n.forEach(function(n,i){var pw=Math.min(w,x.measureText(n).width+32);if(u+pw>w&&u){lines.push([]);u=0}lines[lines.length-1].push({n:n,w:pw,i:i});u+=pw+7});return {g:g,gi:gi,l:lines,w:tw,j:gi%per,r:Math.floor(gi/per),h:58+lines.length*42+8}});
+teamRows=[];teams.forEach(function(t){teamRows[t.r]=Math.max(teamRows[t.r]||0,t.h)});
+need=teamTop+teamRows.reduce(function(a,b){return a+b+G},0)+36;
+if(need<=H+.5)break}
+if(teamRows.length)teamRows[teamRows.length-1]+=H-need;
+k=Math.min(k*RW/W,Math.sqrt(PXCAP/(W*H)));c.width=Math.round(W*k);c.height=Math.round(H*k);x.scale(c.width/W,c.height/H);hits=[];
 function mx(a,w){return ar?W-a-(w||0):a}
 function hit(o){o.x=mx(o.x,o.w);return o}
-var per=4,PW=(W-P*2-330-12)/per,PH=46;
-var rows=list.map(function(l){return Math.max(1,Math.ceil(l.length/per))*(PH+8)+24});
-x.font='800 22px '+F;
-var teams=S_.groups.map(function(g,gi){var w=(W-P*2-16)/2-32,lines=[[]],u=0;g.n.forEach(function(n,i){var pw=Math.min(w,x.measureText(n).width+38);if(u+pw>w&&u){lines.push([]);u=0}lines[lines.length-1].push({n:n,w:pw,i:i});u+=pw+8});return {g:g,gi:gi,l:lines,h:66+lines.length*50+10}});
-var cols=[[],[]],ch=[0,0];teams.forEach(function(t){var j=ch[1]<ch[0]?1:0;t.y=ch[j];t.j=j;cols[j].push(t);ch[j]+=t.h+16});
-var TOP=254,tableH=rows.reduce(function(a,b){return a+b},0),teamTop=TOP+tableH+40,H=teamTop+Math.max(ch[0],ch[1])+64;
-k=Math.min(k,Math.sqrt(PXCAP/(W*H)));c.width=Math.round(W*k);c.height=Math.round(H*k);x.scale(k,k);hits=[];
 function box(a,b,w,h,r,f,st,lw){a=mx(a,w);x.beginPath();x.roundRect(a,b,w,h,r);if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=lw||1.5;x.stroke()}}
 function T(t,a,b,z,col,al,max,wt){a=mx(a);if(ar&&al==='left')al='right';else if(ar&&al==='right')al='left';x.font=(wt||800)+' '+z+'px '+F;x.fillStyle=col;x.textAlign=al||'center';x.textBaseline='middle';x.direction=/[\u0600-\u06ff]/.test(t)?'rtl':'ltr';x.fillText(t,a,b,max||1e4)}
-function pill(n,col,a,b,w,h){box(a,b,w,h,12,col+(dk?'30':'1f'),col+(dk?'99':'80'));box(a+10,b+h/2-10,4,20,2,col);T(n,a+w/2+5,b+h/2+1,22,INK,'center',w-26)}
+function pill(n,col,a,b,w,h){box(a,b,w,h,10,col+(dk?'30':'1f'),col+(dk?'99':'80'));box(a+9,b+h/2-9,4,18,2,col);T(n,a+w/2+5,b+h/2+1,17,INK,'center',w-26)}
 x.fillStyle=BG;x.fillRect(0,0,W,H);
 /* الترويسة */
-var gr=x.createLinearGradient(0,0,W,180);gr.addColorStop(0,ac);var lt=pale(ac),HI=lt?'#171c28':'#fff',SUB=lt?'#171c28cc':'#ffffffcc';gr.addColorStop(1,mix(ac,'#000000',lt?.18:.55));box(P,28,W-P*2,150,26,gr);
-T(tr('جدول المناوبات الأسبوعي الثابت','Fixed weekly schedule'),P+34,103,40,HI,'left');
-T('Chico',W-P-115,103,24,SUB);
-[[tr('هيلبر','Helper'),HC],[tr('مودريتر','Moderator'),MC]].forEach(function(a,i){var q=P+10+i*150;box(q,204,16,16,8,a[1]);T(a[0],q+24,213,21,INK,'left')});
-T(tr('هذا بتوقيت السعودية - حول الوقت حسب منطقتك','Saudi time - convert to your timezone'),W-P-8,213,20,MUT,'right',null,700);
+var lt=pale(ac),HI=lt?'#171c28':'#fff',SUB=lt?'#171c28cc':'#ffffffcc';
+var gr=x.createLinearGradient(0,0,W,120);gr.addColorStop(0,ac);gr.addColorStop(1,mix(ac,'#000000',lt?.18:.55));box(P,20,W-P*2,100,24,gr);
+T('جدول المناوبات الأسبوعي الثابت',P+32,71,36,HI,'left');T('Chico',W-P-70,71,24,SUB);
+[[tr('هيلبر','Helper'),HC],[tr('مودريتر','Moderator'),MC]].forEach(function(a,i){var q=P+8+i*140;box(q,140,16,16,8,a[1]);T(a[0],q+24,149,20,INK,'left')});
+T('هذا بتوقيت السعودية - حول الوقت حسب منطقتك',W-P-6,149,19,MUT,'right',null,700);
 /* الشفتات */
-box(P,TOP-12,W-P*2,tableH+24,24,CARD,LINE);
-var y=TOP;list.forEach(function(l,s){var h=rows[s],on=live&&s===gmt3().col;
-if(s%2)box(P+56,y,W-P*2-66,h,0,ALT);
-if(on)box(P+54,y+4,W-P*2-66,h-8,16,ac+'22',ac,2.5);
-var pn=SHIFTS[s].split(' ')[0],end=!SHIFTS[s+1]||SHIFTS[s+1].indexOf(pn)!==0;
-if(!s||SHIFTS[s-1].indexOf(pn)!==0){var ph=rows.reduce(function(t,h,j){return SHIFTS[j].indexOf(pn)===0?t+h:t},0);box(P+10,y+5,38,ph-10,12,ac+(dk?'38':'24'));x.save();x.translate(mx(P+29),y+ph/2);x.rotate(-Math.PI/2);var lb=tr(['منتصف الليل','صباحا','بعد الظهر','مساء'][s===0?0:s===2?1:s===6?2:3],pn.toUpperCase());x.fillStyle=dk?mix(ac,'#ffffff',.45):mix(ac,'#000000',lt?.65:.3);x.textAlign='center';x.textBaseline='middle';x.direction=ar?'rtl':'ltr';x.font='800 18px '+F;x.fillText(lb,0,1,ph-24);if(0)T('',0,1,18,dk?mix(ac,'#ffffff',.45):mix(ac,'#000000',.3),'center',ph-24);x.restore()}
-T(sn(s),P+70,y+h/2-14,23,INK,'left',230);
-T(time(s),P+70,y+h/2+17,21,red(s)?(dk?'#ff7272':'#d3262f'):MUT,'left',null,700);
-var lines=Math.max(1,Math.ceil(l.length/per)),oy=y+(h-(lines*(PH+8)-8))/2;
-l.forEach(function(n,i){pill(n,S_.roles[n]==='m'?MC:HC,P+318+(i%per)*PW,oy+Math.floor(i/per)*(PH+8),PW-8,PH)});
-if(!l.length)T('—',P+318+PW*2,y+h/2,24,MUT);
-x.fillStyle=LINE;if(s<11)x.fillRect(mx(P+(end?10:60),W-P*2-(end?20:70)),y+h-1,W-P*2-(end?20:70),end?2:1);
-hits.push(hit({x:P,y:y,w:W-P*2,h:h,s:s,d:0}));y+=h});
+var y=TOP;rowH.forEach(function(h,r){list.slice(r*PER,r*PER+PER).forEach(function(l,j){var s=r*PER+j,a=P+j*(cw+G),on=live&&s===gmt3().col;
+box(a,y,cw,h,18,CARD,on?ac:LINE,on?2.5:1.5);box(a+8,y+8,cw-16,52,12,ac+(dk?'30':'1f'));
+T(sn(s),a+cw/2,y+24,18,INK,'center',cw-24);T(time(s),a+cw/2,y+46,15,red(s)?(dk?'#ff7272':'#d3262f'):MUT,'center',cw-24,700);
+l.forEach(function(n,i){pill(n,S_.roles[n]==='m'?MC:HC,a+10,y+68+i*40,cw-20,34)});
+if(!l.length)T('—',a+cw/2,y+90,20,MUT);
+hits.push(hit({x:a,y:y,w:cw,h:h,s:s,d:0}))});y+=h+G});
 /* الفريق */
-var cw=(W-P*2-16)/2;
-teams.forEach(function(t){var a=P+t.j*(cw+16),b=teamTop+t.y;box(a,b,cw,t.h,22,CARD,LINE);box(a+18,b+20,6,28,3,t.g.c);T(gt(t.g.t),a+36,b+35,23,INK,'left',cw-60);
-hits.push(hit({x:a,y:b,w:cw,h:t.h,g:t.gi}));
-if(!t.g.n.length)T(tr('لا يوجد أعضاء','No members'),a+cw/2,b+92,20,MUT,'center',null,700);
-t.l.forEach(function(line,r){var q=a+18;line.forEach(function(m){var py=b+66+r*50;pill(m.n,rc(m.n,t.g.c),q,py,m.w,42);hits.unshift(hit({x:q,y:py,w:m.w,h:42,g:t.gi,i:m.i}));q+=m.w+8})})});
-T(tr('Chico · جدول الإداريين','Chico · Administrator Schedule'),W/2,H-30,18,MUT,'center',null,700);
+teams.forEach(function(t){var a=P+t.j*(t.w+G),b=teamTop+teamRows.slice(0,t.r).reduce(function(p,q){return p+q+G},0),h=teamRows[t.r];
+box(a,b,t.w,h,18,CARD,LINE);box(a+14,b+17,5,24,3,t.g.c);T(gt(t.g.t),a+28,b+30,20,INK,'left',t.w-44);
+hits.push(hit({x:a,y:b,w:t.w,h:h,g:t.gi}));
+if(!t.g.n.length)T(tr('لا يوجد أعضاء','No members'),a+t.w/2,b+76,17,MUT,'center',null,700);
+t.l.forEach(function(line,r){var q=a+14;line.forEach(function(m){var py=b+52+r*42;pill(m.n,rc(m.n,t.g.c),q,py,m.w,35);hits.unshift(hit({x:q,y:py,w:m.w,h:35,g:t.gi,i:m.i}));q+=m.w+7})})});
+T(tr('Chico · جدول الإداريين','Chico · Administrator Schedule'),W/2,H-22,16,MUT,'center',null,700);
 c.W=W;return c}
 var EN=['MON','TUE','WED','THUR','FRI','SAT','SUN'],HEAD=['12 to 2h','02h to 04h','04h to 06h','06h to 08h','08h to 10h','10h to 12h','12h to 2h','2h to 4h','4h to 6h','6h to 8h','8h to 10h','10h to 12h'],design='classic';
 try{if(localStorage.getItem(KEY+'-design')==='modern')design='modern'}catch(e){}
@@ -2245,11 +2246,8 @@ function B(a,b,w,h,f){R(a,b,w,h,f);x.strokeStyle=dk?'#ffffff22':'#00000026';x.li
 function T(t,a,b,col,it,z,max){x.font='800 '+(z||13.5)+'px Lexend,Montserrat,EM,AS,system-ui,sans-serif';x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.direction=/[\u0600-\u06ff]/.test(t)?'rtl':'ltr';x.fillText(t,a,b,max)}
 R(0,0,W,H,GAP);
 B(0,0,LW,35,GREY);R(LW,0,DW,85,GREY);R(LW+DW,0,CW*12+2,35,GREY);
-var parts=lang==='ar'?[['هذا بتوقيت السعودية ',0],['GMT +3',1],[' - حول الوقت حسب منطقتك',0]]:[['Chico - THE SCHEDULE IS SET IN SAUDI TIME ',0],['GMT +3',1],[' - Convert to your timezone',0]];
-x.font='800 13.5px Lexend,Montserrat,EM,AS,system-ui,sans-serif';x.textBaseline='middle';
-var full=parts.map(function(a){return a[0]}).join(''),mid=LW+DW+CW*6,red_=dk?'#ff6b6b':'#990000';
-if(lang==='ar'){x.direction='rtl';x.textAlign='center';x.fillStyle=ink(GREY);x.fillText('هذا بتوقيت السعودية (GMT +3) - حول الوقت حسب منطقتك',mid,19)}
-else{x.direction='ltr';x.textAlign='left';var sx=mid-x.measureText(full).width/2;parts.forEach(function(a){x.fillStyle=a[1]?red_:ink(GREY);x.fillText(a[0],sx,19);sx+=x.measureText(a[0]).width})}
+x.font='800 13.5px Lexend,Montserrat,EM,AS,system-ui,sans-serif';x.textBaseline='middle';x.textAlign='center';x.direction='rtl';x.fillStyle=ink(GREY);
+x.fillText('جدول المناوبات الأسبوعي الثابت  ·  هذا بتوقيت السعودية - حول الوقت حسب منطقتك',LW+DW+CW*6,19);
 SHIFTS.forEach(function(n,s){var a=LW+DW+s*CW;B(a,35,CW,25,GREY);T(ar?AR[s]:n,a+CW/2,48,ink(GREY),1);B(a,60,CW,25,red(s)?(dk?'#c4161c':'#ff0000'):'#000000');T(ar?'من '+(s*2%12||12)+' إلى '+((s*2+2)%12||12):HEAD[s],a+CW/2,73,'#fff',1)});
 var y=35;for(var i=0;y<H;i++,y+=RH){var e=side[i]||[''];B(0,y,LW,RH,e[1]||GREY);if(e[0])T(e[0],LW/2,y+13,e[2]||'#fff',0,13.5,LW-4);if(e[3])hits.push({x:0,y:y,w:LW,h:RH,g:e[3].g,i:e[3].i})}
 y=85;S_.week.forEach(function(day_,dy){var h=nrows[dy]*RH;
