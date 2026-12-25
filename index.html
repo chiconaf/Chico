@@ -524,14 +524,16 @@ function report(now){const two=n=>String(n).padStart(2,'0'),h=now.getHours();
 /* فتح روم الإحصائيات: على الأندرويد يفتح تطبيق ديسكورد مباشرة، وإن لم يكن مثبتاً يفتح الموقع */
 const DISCORD='https://discord.com/channels/1484227918556168243/1547334137793486879';
 function goDiscord(){location.href=/android/i.test(navigator.userAgent)?'intent://'+DISCORD.slice(8)+'#Intent;scheme=https;package=com.discord;S.browser_fallback_url='+encodeURIComponent(DISCORD)+';end':DISCORD}
-function askDiscord(file){const text=report(new Date());document.getElementById('dsc')?.remove();
+/* رسالة إنذار التقييم: من الأقل تقييماً إلى الأعلى */
+const warnReport=()=>[...low().sort((a,b)=>a.r-b.r).map(p=>'- Helper '+p.name+': '+p.r.toFixed(2)),'','-# يرجى منكم رفع التقييم بأسرع وقت ممكن'].join('\n');
+function askDiscord(file,warn){const text=warn?warnReport():report(new Date());document.getElementById('dsc')?.remove();
  const m=document.createElement('dialog');m.id='dsc';m.dir='rtl';
- m.innerHTML='<h3>رسالة الإحصائيات جاهزة</h3><p class="hint">انسخها وأرسلها مع الصورة المحفوظة.</p><textarea readonly rows="8" style="width:100%;box-sizing:border-box"></textarea><div class="bar" style="margin-top:10px"><button type="button" class="main">📋 نسخ الرسالة</button><button type="button">إغلاق</button></div>';
+ m.innerHTML='<h3>'+(warn?'رسالة الإنذار جاهزة':'رسالة الإحصائيات جاهزة')+'</h3><p class="hint">انسخها وأرسلها مع الصورة المحفوظة.</p><textarea readonly rows="8" style="width:100%;box-sizing:border-box;unicode-bidi:plaintext;text-align:start"></textarea><div class="bar" style="margin-top:10px"><button type="button" class="main">📋 نسخ الرسالة</button><button type="button">إغلاق</button></div>';
  const t=m.querySelector('textarea'),[yes,no]=m.querySelectorAll('button');t.value=text;
- if(!S.data[S.day].some(p=>p.t>0))m.querySelector('.hint').textContent='⚠ لا توجد تذاكر لهذا اليوم، لذلك قائمة التوب 3 فارغة. أدخل التذاكر أولاً.';
+ if(!warn&&!S.data[S.day].some(p=>p.t>0))m.querySelector('.hint').textContent='⚠ لا توجد تذاكر لهذا اليوم، لذلك قائمة التوب 3 فارغة. أدخل التذاكر أولاً.';
  yes.onclick=()=>{const old=()=>{t.select();return document.execCommand('copy')};
   const copied=navigator.clipboard?navigator.clipboard.writeText(text).catch(()=>{if(!old())throw 0}):old()?Promise.resolve():Promise.reject();
-  copied.then(()=>{yes.textContent='الذهاب إلى الديسكورد';yes.onclick=()=>{m.close();goDiscord()};msg('تم نسخ الرسالة')},()=>msg('تعذر النسخ، انسخ النص من المربع يدوياً'))};
+  copied.then(()=>{yes.textContent='الذهاب إلى الديسكورد';yes.onclick=()=>{m.close();document.getElementById('warn')?.close();goDiscord()};msg('تم نسخ الرسالة')},()=>msg('تعذر النسخ، انسخ النص من المربع يدوياً'))};
  no.onclick=()=>m.close();document.body.append(m);m.showModal()}
 function exportPng(q,warn){if(act.busy)return;act.busy=true;savedToast('يرجى الانتظار','جاري التنزيل…',true);
  setTimeout(async()=>{try{const name=(warn?'helper-warning-':'helper-stats-')+(S.day+1)+'-'+q.mb+'MB.png',note='HLPR1:'+JSON.stringify(rows().map(({id,...p})=>p))+':HLPR-END';
@@ -541,7 +543,7 @@ function exportPng(q,warn){if(act.busy)return;act.busy=true;savedToast('يرجى
     if(g.getImageData(c.width>>1,c.height>>1,1,1).data[3])o=c}catch(e){}finally{cv=sv;x=sx;EX=null;WARN=false}}
   draw();
   if(!o)throw 0;
-  const png=await encodePng(o,note,q.mb*1048576);if(await showPng(name,png)&&!warn)askDiscord(new File([png],name,{type:'image/png'}));if(!warn){const m=document.getElementById('dsc');if(m&&m.open)m.addEventListener('close',()=>setTimeout(showTip,600),{once:true});else if(document.getElementById('saved'))setTimeout(showTip,3500)}}catch(e){document.getElementById('saved')?.remove();msg('تعذر إنشاء الصورة، جرّب دقة أقل')}finally{act.busy=false}},450)}
+  const png=await encodePng(o,note,q.mb*1048576);if(await showPng(name,png))askDiscord(new File([png],name,{type:'image/png'}),warn);if(!warn){const m=document.getElementById('dsc');if(m&&m.open)m.addEventListener('close',()=>setTimeout(showTip,600),{once:true});else if(document.getElementById('saved'))setTimeout(showTip,3500)}}catch(e){document.getElementById('saved')?.remove();msg('تعذر إنشاء الصورة، جرّب دقة أقل')}finally{act.busy=false}},450)}
 const act={
  theme:()=>{S.theme=S.theme=='light'?'dark':'light';save();render()},
  undo,
