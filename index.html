@@ -26,7 +26,7 @@ html.boot.boot-out::after,html.boot.boot-out body::before,html.boot.boot-out bod
 try{var t=JSON.parse(localStorage.getItem('helper-stats-v2')),l=t&&t.theme==='light';
 set('--boot','#d93a26');set('--boot-bg',l?'rgb(238,240,245)':'rgb(20,5,3)');set('--boot-op',l?'.32':'.14');
 set('--boot-glow',l?'radial-gradient(60vw 40vh at 10% 15%,#d93a2666,#fff0),radial-gradient(70vw 45vh at 95% 55%,#5b8cff47,#fff0),radial-gradient(60vw 40vh at 15% 90%,#b06bff38,#fff0)':'radial-gradient(75% 38% at 50% 0%,#d93a2633,#0000),radial-gradient(85% 40% at 50% 105%,#d93a2624,#0000)')}catch(e){}
-try{var b=JSON.parse(localStorage.getItem('helper-boot2'));if(b){set('--boot-bg',b.c);set('--boot-glow',b.g);set('--boot',b.a);set('--boot-op',b.o)}}catch(e){}
+try{var b=JSON.parse(localStorage.getItem('helper-boot2'));if(b){set('--boot-bg',b.c);set('--boot-glow',b.g);set('--boot',b.a);set('--boot-op',b.o);if(String(b.l).indexOf('data:image/')===0)set('--boot-logo','url("'+b.l+'")')}}catch(e){}
 try{var o=JSON.parse(localStorage.getItem('helper-stats-v2'));if(o&&o.lv===2&&String(o.logo).indexOf('data:image/')===0)set('--boot-logo','url("'+o.logo+'")')}catch(e){}})();
 </script>
 <title>إحصائيات الـ Helper</title>
@@ -227,7 +227,7 @@ const HKEY=KEY+'-undo';let hist=[],last=JSON.stringify(pick());
 try{const a=JSON.parse(localStorage.getItem(HKEY));if(Array.isArray(a)&&!stale)hist=a}catch(e){}
 const keep=()=>{try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(e){}const b=document.querySelector('[data-a=undo]');if(b)b.disabled=!hist.length};
 function undo(){if(!hist.length)return;const o=JSON.parse(hist.pop());Object.assign(S,o);S.data=norm(S);last=JSON.stringify(pick());keep();local();dirty=true;push();loadLogo();render();msg('تم التراجع')}
-const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(local.t);local.t=setTimeout(()=>window.bootSnap&&window.bootSnap(),800)};
 async function sync(){let db=null;try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){}
  if(!db)return;
  ref=db.doc('board/main');const slow=setTimeout(()=>msg('تعذر الاتصال بالحفظ، انتظر أو أعد فتح الصفحة'),10000);
@@ -521,6 +521,9 @@ function report(now){const two=n=>String(n).padStart(2,'0'),h=now.getHours();
  '- ملاحظة مهمة بخصوص التقييمات :',
  'أتمنى من كل شخص لديه تقييم منخفض العمل على تحسينه في أقرب وقت ممكن، وفي حال كنت تواجه صعوبة أو تحتاج إلى مساعدة أو تدريب يمكنك عمل منشن للمودريتور أو لي  لمساعدتك في معرفة أسباب انخفاض التقييم والعمل على رفعه.','',
  '# أتمنى لكم المزيد من التقدم والتميز .','<@&1546139552643682394>'].join('\n')}
+/* فتح روم الإحصائيات: على الأندرويد يفتح تطبيق ديسكورد مباشرة، وإن لم يكن مثبتاً يفتح الموقع */
+const DISCORD='https://discord.com/channels/1484227918556168243/1547334137793486879';
+function goDiscord(){location.href=/android/i.test(navigator.userAgent)?'intent://'+DISCORD.slice(8)+'#Intent;scheme=https;package=com.discord;S.browser_fallback_url='+encodeURIComponent(DISCORD)+';end':DISCORD}
 function askDiscord(file){const text=report(new Date());document.getElementById('dsc')?.remove();
  const m=document.createElement('dialog');m.id='dsc';m.dir='rtl';
  m.innerHTML='<h3>رسالة الإحصائيات جاهزة</h3><p class="hint">انسخها وأرسلها مع الصورة المحفوظة.</p><textarea readonly rows="8" style="width:100%;box-sizing:border-box"></textarea><div class="bar" style="margin-top:10px"><button type="button" class="main">📋 نسخ الرسالة</button><button type="button">إغلاق</button></div>';
@@ -528,7 +531,7 @@ function askDiscord(file){const text=report(new Date());document.getElementById(
  if(!S.data[S.day].some(p=>p.t>0))m.querySelector('.hint').textContent='⚠ لا توجد تذاكر لهذا اليوم، لذلك قائمة التوب 3 فارغة. أدخل التذاكر أولاً.';
  yes.onclick=()=>{const old=()=>{t.select();return document.execCommand('copy')};
   const copied=navigator.clipboard?navigator.clipboard.writeText(text).catch(()=>{if(!old())throw 0}):old()?Promise.resolve():Promise.reject();
-  copied.then(()=>{m.close();msg('تم نسخ الرسالة')},()=>msg('تعذر النسخ، انسخ النص من المربع يدوياً'))};
+  copied.then(()=>{yes.textContent='الذهاب إلى الديسكورد';yes.onclick=()=>{m.close();goDiscord()};msg('تم نسخ الرسالة')},()=>msg('تعذر النسخ، انسخ النص من المربع يدوياً'))};
  no.onclick=()=>m.close();document.body.append(m);m.showModal()}
 function exportPng(q,warn){if(act.busy)return;act.busy=true;savedToast('يرجى الانتظار','جاري التنزيل…',true);
  setTimeout(async()=>{try{const name=(warn?'helper-warning-':'helper-stats-')+(S.day+1)+'-'+q.mb+'MB.png',note='HLPR1:'+JSON.stringify(rows().map(({id,...p})=>p))+':HLPR-END';
@@ -606,7 +609,7 @@ render();loadLogo();keep();sync();
 document.fonts.load('900 30px AS','ا A').then(draw);document.fonts.ready.then(draw);
 </script>
 <script>if(document.getElementById("days").children.length){try{draw();document.getElementById("ios-note").remove()}catch(e){document.getElementById("ios-note").textContent="خطأ في رسم التصميم: "+e.message}}</script>
-<script>document.getElementById('glogo').src=LOGO</script>
+<script>(function(){var l='';try{l=JSON.parse(localStorage.getItem('helper-boot2')).l||''}catch(e){}document.getElementById('glogo').src=l.indexOf('data:image/')===0?l:LOGO})()</script>
 <script>
 (function(){var b=document.getElementById('chico'),g=document.getElementById('gate'),logo=document.getElementById('glogo'),busy=false;
 b.setAttribute('aria-label',b.textContent);
@@ -1320,10 +1323,17 @@ window.parseStats=parse;
 /* إظهار الصفحة بعد اكتمال الملف والخطوط */
 (function(){var h=document.documentElement,done=false;
 /* نحفظ شكل الخلفية الحالية لتستعملها شاشة التحميل في المرة القادمة */
-function snap(){try{if(h.classList.contains('boot')||S.color!=='orange')return;var box=document.querySelector('body>.stamps'),st=box&&box.querySelector('.st');if(!st)return;var g=getComputedStyle(box).backgroundImage;
-localStorage.setItem('helper-boot2',JSON.stringify({c:getComputedStyle(document.body).backgroundColor,g:g==='none'?'linear-gradient(#0000,#0000)':g,a:getComputedStyle(st).color,o:getComputedStyle(st).opacity}))}catch(e){}}
+/* شعار شاشة التحميل باللون المختار: الأسود يبقى أسود والأحمر يأخذ اللون (أو التدرج) */
+var TB={};
+function bootLogo(){if(S.logo||!logoImg||(S.color.charAt(0)!=='#'&&!S.color2))return'';var k=S.color+S.color2;if(TB.k===k)return TB.v;
+var N=264,c=document.createElement('canvas');c.width=c.height=N;var g=c.getContext('2d',{willReadFrequently:true}),z=Math.max(N/logoImg.width,N/logoImg.height);g.drawImage(logoImg,(N-logoImg.width*z)/2,(N-logoImg.height*z)/2,logoImg.width*z,logoImg.height*z);
+var im=g.getImageData(0,0,N,N),d=im.data,rgb=function(x){return[1,3,5].map(function(i){return parseInt(x.substr(i,2),16)})},a=rgb(acc()[1]),b=S.color2?rgb(S.color2):a;
+for(var i=0;i<d.length;i+=4){var t=Math.min(1,Math.max(0,(d[i]-14)/200)),m=(i/4/N|0)/N;for(var j=0;j<3;j++)d[i+j]=12*(1-t)+(a[j]*(1-m)+b[j]*m)*t}
+g.putImageData(im,0,0);TB={k:k,v:c.toDataURL()};return TB.v}
+function snap(){try{if(h.classList.contains('boot'))return;var box=document.querySelector('body>.stamps'),st=box&&box.querySelector('.st');if(!st)return;var g=getComputedStyle(box).backgroundImage;
+localStorage.setItem('helper-boot2',JSON.stringify({c:S.color.charAt(0)==='#'?tint('#0b0e16'):getComputedStyle(document.body).backgroundColor,g:S.color2?'radial-gradient(75% 38% at 50% 0%,'+acc()[1]+'44,#0000),radial-gradient(85% 45% at 50% 105%,'+S.color2+'55,#0000)':g==='none'?'linear-gradient(#0000,#0000)':g,l:(function(){var l=bootLogo();document.getElementById('glogo').src=l||LOGO;return l})(),a:getComputedStyle(st).color,o:getComputedStyle(st).opacity}))}catch(e){}}
 function show(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.add('boot-out');setTimeout(function(){h.classList.remove('boot','boot-out');snap()},500)})})}
-addEventListener('pagehide',snap);document.addEventListener('visibilitychange',snap);document.addEventListener('click',function(){setTimeout(snap,700)});
+window.bootSnap=snap;addEventListener('pagehide',snap);document.addEventListener('visibilitychange',snap);document.addEventListener('click',function(){setTimeout(snap,700)});
 function go(){(document.fonts?document.fonts.ready:Promise.resolve()).then(show,show);setTimeout(show,4000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 </script>
