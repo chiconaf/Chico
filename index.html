@@ -393,7 +393,7 @@ function draw(){
  x.restore();x.beginPath();x.arc(138,138,62,0,7);x.strokeStyle=orange(.6);x.lineWidth=3;x.stroke();
  txt(WARN?'إنذار الـ Helper':S.title,524.5,140,64,900,'#dfe3ec','center',593);
  box(849,103,721,71,30,'rgba(12,17,28,.8)',orange(.75));
- DAYS.forEach((d,i)=>{const X=[1513,1411,1310,1208,1107,1005,904][i];if(i==S.day){box(X-47,109,95,59,28,acc()[1],acc()[2])}txt(d,X,139,24,800,i==S.day?'#fefefe':'#c3c9d6')});
+ DAYS.forEach((d,i)=>{const X=[1513,1411,1310,1208,1107,1005,904][i];if(i==S.day){box(X-47,109,95,59,28,acc()[1],acc()[2])}txt(d,X,139,24,800,i==S.day?(['#c9ced6','#e8a598'].includes(acc()[1])?'#23262d':'#fefefe'):'#c3c9d6')});
  if(glassy())[1414,1024,634,244].forEach(X=>box(X-182,234,364,138,26,'#ffffff0b'));else{x.fillStyle=C('#ffffff14');x.fillRect(90,224,1480,2);[439,829,1219].forEach(X=>x.fillRect(X,258,2,100))}
  const real=[L.reduce((s,p)=>s+p.f,0),L.reduce((s,p)=>s+p.t,0),L.reduce((s,p)=>s+mins(p),0),L.length];
  const nums=V=>{const td=Math.floor(V[2]/1440),th=Math.floor(V[2]%1440/60);
@@ -577,11 +577,17 @@ $('wheel').onpointerdown=e=>{picking=true;try{$('wheel').setPointerCapture(e.poi
 $('wheel').onpointermove=e=>{if(picking)pick_(e)};
 $('wheel').onpointerup=$('wheel').onpointercancel=()=>{picking=false;save()};
 /* خانة كود اللون وزر الإغلاق */
-{const box=document.createElement('div');box.style.cssText='max-width:280px;margin:14px auto 0;direction:rtl';
+{const box=document.createElement('div');box.style.cssText='max-width:340px;margin:14px auto 0;direction:rtl';
  box.innerHTML='<label for="hex" style="display:block;margin-bottom:6px">كود اللون</label><div style="display:flex;gap:8px"><input id="hex" dir="ltr" maxlength="7" placeholder="#d9782a" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;text-align:center"><button type="button" class="main">تطبيق</button></div><button type="button" style="width:100%;margin-top:10px">✕ إغلاق</button>';
- const gr=document.createElement('div');gr.innerHTML='<div style="margin:14px 0 6px">تدرج الألوان</div><div style="display:flex;gap:8px;justify-content:center"></div><button type="button" style="width:100%;margin-top:8px">بدون تدرج</button>';
+ const gr=document.createElement('div');gr.innerHTML='<div style="margin:14px 0 6px">تدرج الألوان</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"></div><button type="button" style="width:100%;margin-top:8px">بدون تدرج</button>';
  const set=(a,b)=>{S.color=a;S.color2=b;$('dot').hidden=true;save();render()};
- [['#ff7a1a','#e0245e'],['#8b5cf6','#06b6d4'],['#f43f5e','#7c3aed'],['#10b981','#2563eb'],['#f59e0b','#dc2626']].forEach(([a,b])=>{const e=document.createElement('button');e.type='button';e.setAttribute('aria-label','تدرج '+a+' '+b);e.style.cssText='width:44px;height:44px;padding:0;border-radius:50%;background:linear-gradient(135deg,'+a+','+b+')';e.onclick=()=>set(a,b);gr.children[1].append(e)});
+ const list=gr.children[1];list.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+ [['ذهبي','#e6b422','#8a5a0a'],['فضي','#c9ced6','#5f6773'],['ذهب وردي','#e8a598','#9c5060'],
+  ['غروب','#ff7a1a','#e0245e'],['جمر','#f59e0b','#dc2626'],['ياقوت','#e11d48','#6d0f2f'],
+  ['ملكي','#8b5cf6','#4c1d95'],['شفق','#8b5cf6','#06b6d4'],['توت','#f43f5e','#7c3aed'],
+  ['محيط','#0ea5e9','#1e3a8a'],['زمرد','#10b981','#065f46'],['لاجون','#10b981','#2563eb'],
+  ['جليدي','#38bdf8','#6366f1'],['نيون','#d946ef','#22d3ee'],['ليلي','#64748b','#1e1b4b']].forEach(([n,a,b])=>{const e=document.createElement('button');e.type='button';e.textContent=n;e.setAttribute('aria-label','تدرج '+n);
+  e.style.cssText='min-height:52px;padding:4px;border-radius:16px;border:1px solid #ffffff40;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 4px #000c;background:linear-gradient(135deg,'+a+','+b+')';e.onclick=()=>{set(a,b);msg('تدرج '+n)};list.append(e)});
  gr.lastChild.onclick=()=>{S.color2='';save();render()};
  const two=document.createElement('input');two.id='hex2';two.dir='ltr';two.maxLength=7;two.placeholder='كود اللون الثاني';two.style.cssText='width:100%;box-sizing:border-box;margin-top:8px;text-align:center';
  two.onchange=()=>{let v=two.value.trim().replace(/^#/,'');if(!v){S.color2=''}else{if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,'$&$&');if(!/^[0-9a-f]{6}$/i.test(v))return msg('كود غير صحيح، مثال: #3b7cf0');S.color2='#'+v.toLowerCase();if(!/^#/.test(S.color))S.color=acc()[1]}save();render()};
