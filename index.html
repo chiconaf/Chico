@@ -475,7 +475,10 @@ function edit(p){const isNew=!p,q=p||{d:0,h:0,m:0,t:0,f:0,r:null,name:''};
  $('n').value=q.name;$('n').readOnly=true;$('n').oninput=()=>$('n').setCustomValidity('');['d','h','m','t','f'].forEach(k=>$(k).value=isNew?'':q[k]);$('r').value=q.r??'';
  if(!isNew){let sure=false;$('del').onclick=e=>{if(!sure){sure=true;e.target.textContent='اضغط مرة ثانية للتأكيد';return}S.data=S.data.map(L=>L.filter(v=>v.id!==q.id));dlg.close();save(true);render()}}}
 const opts=()=>DAYS.map((d,i)=>i==S.day?'':`<option value="${i}">${d}</option>`).join('');
+/* اسم فريد لكل تنزيل حتى لا يسأل المتصفح «هل تريد تنزيل الملف مرة أخرى؟» */
+function uniqueName(n){const d=new Date(),p=(v,l=2)=>String(v).padStart(l,'0'),t=''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+p(d.getMilliseconds(),3);return n.replace(/(\.[^.]*)?$/,e=>'-'+t+e)}
 async function saveFile(filename,blob){
+ filename=uniqueName(filename);
  let dl=null;try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch(e){}
  try{if(dl)await dl.save({filename,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click()}return true}catch(e){msg('لم يتم حفظ الملف');return false}}
 // pad a PNG to an exact size with a private chunk that viewers ignore
