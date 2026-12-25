@@ -213,7 +213,7 @@ function norm(o){const num=v=>Math.max(0,+v||0);
 let hadLocal=false;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o)){if(o.lv!==2)o.logo='';S={...S,...o};hadLocal=true}}catch(e){}
 S.lv=2;
-S.color='orange';S.color2='';S.theme='dark'; /* كل فتح يبدأ بالوضع البرتقالي الداكن */
+/* يبقى اللون والتدرج والوضع كما تركها المستخدم */
 try{history.scrollRestoration='manual'}catch(e){}
 /* أسبوع جديد: تصفير الأرقام المحفوظة مرة واحدة */
 const WEEK='2026-12-25',empty=()=>[[],[],[],[],[],[],[]],stale=S.week!==WEEK;
@@ -596,7 +596,7 @@ $('wheel').onpointerup=$('wheel').onpointercancel=()=>{picking=false;save()};
  two.onchange=()=>{let v=two.value.trim().replace(/^#/,'');if(!v){S.color2=''}else{if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,'$&$&');if(!/^[0-9a-f]{6}$/i.test(v))return msg('كود غير صحيح، مثال: #3b7cf0');S.color2='#'+v.toLowerCase();if(!/^#/.test(S.color))S.color=acc()[1]}save();render()};
  gr.insertBefore(two,gr.lastChild);box.insertBefore(gr,box.lastChild);
  $('wheelbox').append(box);const h=box.querySelector('input'),go=box.querySelector('button.main'),close=box.lastChild;
- const apply=()=>{let v=h.value.trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,'$&$&');if(!/^[0-9a-f]{6}$/i.test(v))return msg('كود غير صحيح، مثال: #3b7cf0');S.color='#'+v.toLowerCase();h.blur();$('dot').hidden=true;save();render()};
+ const apply=()=>{let v=h.value.trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,'$&$&');if(!/^[0-9a-f]{6}$/i.test(v))return msg('كود غير صحيح، مثال: #3b7cf0');S.color='#'+v.toLowerCase();h.blur();$('dot').hidden=true;save();render();$('wheelbox').hidden=true;msg('تم تطبيق اللون')};
  go.onclick=apply;h.onkeydown=e=>{if(e.key==='Enter')apply()};close.onclick=()=>{$('wheelbox').hidden=true}}
 /* اليوم حسب تاريخ الهاتف */
 let today=new Date().toDateString();S.day=new Date().getDay();
