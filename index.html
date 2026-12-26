@@ -1322,13 +1322,13 @@ btn.onclick=()=>{if(!getKey()&&!window.claude?.use)return keyBox();input.click()
 const WHY={gem_key:'المفتاح غير صحيح أو غير مفعّل',gem_limit:'وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب',gem_net:'تعذر الاتصال بـ Gemini. تحقق من الإنترنت، وبعض الاستضافات تمنع الاتصال الخارجي',too_big:'الملف أكبر من 14 ميغا، صغّره أو قسّمه',rate_limited:'وصلت للحد المجاني مؤقتاً، جرّب بعد بضع ساعات',not_granted:'لم تسمح للصفحة بالقراءة، أعد فتحها واضغط سماح',sampling_disabled:'القراءة غير متاحة لهذا الحساب',session_expired:'انتهت الجلسة، سجل الدخول من جديد',images_unavailable:'قراءة الصور غير متاحة هنا، استعمل مفتاح Gemini',image_rejected:'الصورة غير مقبولة، جرّب لقطة شاشة أو صورة JPG',invalid_json:'لم يكتمل الرد، جرّب صورة أوضح'};
 /* لقطة لوحة الأدمن: عرضية ومربع Info فيها أبيض */
 function isPanel(f){return new Promise(res=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const W=i.width,H=i.height;let ok=false;if(W>H*1.7){const c=document.createElement('canvas');c.width=120;c.height=90;const g=c.getContext('2d');g.drawImage(i,W*.49,H*.3,W*.45,H*.7,0,0,120,90);const d=g.getImageData(0,0,120,90).data;let s=0;for(let k=1;k<d.length;k+=4)s+=d[k];ok=s/(d.length/4)>180}URL.revokeObjectURL(u);res(ok)};i.onerror=()=>{URL.revokeObjectURL(u);res(false)};i.src=u})}
-function applyMedia(res,day){
+function applyMedia(res,day,full){
  if(!res.rows.length){msg('لم أجد بيانات في الملف');return}
  const added=[],num=v=>Math.max(0,Math.round(+v||0));
  res.rows.forEach(p=>{const name=String(p.name).slice(0,24);
   let q=S.data[day].find(o=>key(o.name)===key(name));
   if(!q){
-   if(!S.data[0].some(o=>key(o.name)===key(name))){S.extra=[...(S.extra||[]),name];S.gone=(S.gone||[]).filter(g=>g!==key(name));S.data.forEach(D=>D.push(blank(key(name),name)));added.push(name)}
+   if(!S.data[0].some(o=>key(o.name)===key(name))){if(!ROSTER.some(n=>key(n)===key(name)))S.extra=[...(S.extra||[]),name];S.gone=(S.gone||[]).filter(g=>g!==key(name));S.data.forEach(D=>D.push(blank(key(name),name)));added.push(name)}
    q=S.data[day].find(o=>key(o.name)===key(name));
   }
   if(p.tickets!=='')q.t=num(p.tickets);
@@ -1336,7 +1336,19 @@ function applyMedia(res,day){
   if(p.h!==''){const h=num(p.h);q.d=Math.floor(h/24);q.h=h%24;q.m=num(p.m)}
   if(q.t===0)q.r=null;else if(p.rating!=='')q.r=Math.min(5,Math.max(0,Math.floor(+p.rating*100+1e-6)/100));
  });
+ /* الفيديو قائمة كاملة: تُحذف الأسماء غير الموجودة فيه. ولا حذف إذا فاتت صفحة */
+ let removed=[];
+ if(full&&!res.lost){
+  const keepSet=new Set(res.rows.map(p=>key(String(p.name).slice(0,24)))),out=n=>!keepSet.has(key(n));
+  removed=S.data[day].filter(o=>out(o.name)).map(o=>o.name);
+  if(removed.length){
+   S.gone=[...new Set([...(S.gone||[]),...ROSTER.filter(out).map(key)])];
+   S.extra=(S.extra||[]).filter(n=>!out(n));
+   S.data=S.data.map(D=>D.filter(o=>!out(o.name)));
+  }
+ }
  save(true);render();
+ if(removed.length)setTimeout(()=>alert('حُذف '+removed.length+' من الأسماء القديمة: '+removed.join('، ')+'\n\nإذا حُذف اسم بالخطأ اضغط «تراجع».'),300);
  msg('تم تطبيق '+res.rows.length+' هيلبر على إحصائيات '+DAYS[day]+(res.lost?' — تنبيه: '+res.lost+' صفحة لم تُقرأ':'')+(added.length?' — أسماء جديدة: '+added.join('، '):'')+' — يمكنك التراجع');
 }
 input.onchange=async()=>{
@@ -1350,7 +1362,7 @@ input.onchange=async()=>{
   if(media.length){
    if(!getKey())return keyBox();
    const day=S.day,res=await window.readHelperMedia(media);
-   if(res)applyMedia(res,day);
+   if(res)applyMedia(res,day,media.some(f=>/^video\//.test(f.type)));
   }
   if(!files.length){if(!media.length)msg('اختر صورة أو فيديو أو ملف PDF');return}
  btn.disabled=true;say('يرجى الانتظار، جاري القراءة…');
@@ -2627,13 +2639,6 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
   draw();d.showModal();
  }
  btn.onclick=open;window.openHelpersTable=open;
- (function(){var pm=document.getElementById('pm');if(!pm)return;
-  var it=document.createElement('button');it.type='button';it.className='pm-it';it.dataset.i='hs';it.style.setProperty('--n','4');
-  it.innerHTML='<span class="pm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M4 10h16 M4 14.500h16 M9.500 5v14"/></svg></span><span class="pm-tx"><b>جدول الهيلبرز</b><small>حوّل لقطات الشاشة إلى جدول PDF</small></span><span class="pm-go">‹</span>';
-  pm.appendChild(it);
-  pm.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button.pm-it[data-i=hs]');if(!t)return;e.stopImmediatePropagation();pm.close();open()},true);
- })();
-
  /* ===== قراءة الصور بـ Gemini ===== */
  var PROMPT='This is a screenshot of a game admin panel (Info tab) for ONE player. Read the values EXACTLY as printed and return JSON only:\n{"nickname":"full text after \'Player nickname:\' e.g. \'Helper Bobad\'","flagged":int,"weekly_rating":"text exactly as shown after \'Weekly average rating:\' before the parentheses, e.g. \'4.73753\'","weekly_count":int (the number inside the parentheses after the weekly rating),"last_week_time":"text exactly as shown after \'Last week time:\' e.g. \'1.13:53:23\' or \'20:05:16\'"}\nUse ONLY the Weekly line (not Monthly or Total) and the "Last week time" line (not "Last week average time"). If a value is not visible use null.';
  function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){
