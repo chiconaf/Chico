@@ -2642,25 +2642,28 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
     /* لوحة الأدمن: نلتقط مربع Info (يمين الشاشة) كلما ظهر أبيض بمحتوى جديد */
     var VW=v.videoWidth,VH=v.videoHeight,SX=VW*.49,SY=VH*.3,SW=VW*.45,SH=VH*.7;
     var c=document.createElement('canvas'),m=document.createElement('canvas');
-    c.width=Math.round(Math.min(SW,1000));c.height=Math.round(c.width*SH/SW);m.width=624;m.height=Math.round(624*SH/SW);
+    c.width=Math.round(Math.min(SW,760));c.height=Math.round(c.width*SH/SW);m.width=624;m.height=Math.round(624*SH/SW);
     var g=c.getContext('2d'),mg=m.getContext('2d',{willReadFrequently:true}),seen=[],count=0,other=[],lastAll=null;
     function same(a,b,max){var n=0;for(var i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>60&&++n>max)return false;return true}
+    var jobs=[];
     function jpg(cv0){return new Promise(function(o){cv0.toBlob(o,'image/jpeg',.9)})}
-    for(var at=.05;at<v.duration&&count<300;at+=.15){
-     await wait('seeked',function(){v.currentTime=at});
+    function look(){
+     if(count>=300)return;
      mg.drawImage(v,SX,SY,SW,SH,0,0,m.width,m.height);
      var d0=mg.getImageData(0,0,m.width,m.height).data,px=new Uint8Array(d0.length/4),sum=0;
      for(var p=0;p<px.length;p++){px[p]=d0[p*4+1];sum+=px[p]}
      var max=px.length*.005;
      if(sum/px.length>180){
-      if(!seen.some(function(o){return same(px,o,max)})){seen.push(px);count++;g.drawImage(v,SX,SY,SW,SH,0,0,c.width,c.height);emit(await jpg(c))}
+      if(!seen.some(function(o){return same(px,o,max)})){seen.push(px);count++;g.drawImage(v,SX,SY,SW,SH,0,0,c.width,c.height);jobs.push(jpg(c).then(emit));c=Object.assign(document.createElement('canvas'),{width:c.width,height:c.height});g=c.getContext('2d')}
      }else if(!count&&other.length<60&&(!lastAll||!same(px,lastAll,max))){
       /* فيديو بتخطيط مختلف: نحتفظ باللقطة كاملة احتياطاً */
-      lastAll=px;var f=document.createElement('canvas'),k=Math.min(1,1600/Math.max(VW,VH));f.width=Math.round(VW*k);f.height=Math.round(VH*k);f.getContext('2d').drawImage(v,0,0,f.width,f.height);other.push(await jpg(f));
+      lastAll=px;var f=document.createElement('canvas'),k=Math.min(1,1600/Math.max(VW,VH));f.width=Math.round(VW*k);f.height=Math.round(VH*k);f.getContext('2d').drawImage(v,0,0,f.width,f.height);other.push(jpg(f));
      }
-     $('#hsst').textContent='جاري فحص الفيديو… '+Math.round(at/v.duration*100)+'% — وجدت '+count+' صفحة';
+     $('#hsst').textContent='جاري فحص الفيديو… '+Math.round(v.currentTime/v.duration*100)+'% — وجدت '+count+' صفحة';
     }
-    if(!count)other.forEach(emit);
+    for(var at=.05;at<v.duration&&count<300;at+=.15){await wait('seeked',function(){v.currentTime=at});look()}
+    await Promise.all(jobs);
+    if(!count)(await Promise.all(other)).forEach(emit);
    }finally{v.remove();v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}
   }
   inp.onchange=async function(){
