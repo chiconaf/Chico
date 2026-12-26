@@ -1095,7 +1095,7 @@ const prompt=roster=>'أنت تقرأ ورقة أو لوحة إحصائيات ق
 async function toJpeg(src){
  const img=await createImageBitmap(src),k=Math.min(3,Math.max(1,1600/img.width),4096/Math.max(img.width,img.height)),c=document.createElement('canvas');
  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);
- return new File([await new Promise(r=>c.toBlob(r,'image/jpeg',.95))],'page.jpg',{type:'image/jpeg'});
+ return new File([await new Promise(r=>c.toBlob(r,'image/jpeg',.85))],'page.jpg',{type:'image/jpeg'});
 }
 /* كل صفحة من PDF تُقرأ كصورة */
 async function pages(file,isPdf){
@@ -1162,6 +1162,8 @@ async function smart(sample,file,isPdf){
  const read=(image,extra)=>sample.json(prompt(roster)+extra,{images:image,modelTier:'complex',cache:false}).then(clean);
  for(let n=0;n<images.length;n++){
   say('يرجى الانتظار، جاري التحقق…'+(images.length>1?' ('+(n+1)+' من '+images.length+')':''));
+  /* Gemini: قراءة واحدة سريعة */
+  if(sample.pdf){out.push(...(await read(images[n],'')).map(p=>({...p,single:true,doubt:Object.fromEntries(p.unsure.map(k=>[k,'غير واضح']))})).map(sanity));continue}
   const[a,b]=await Promise.allSettled([read(images[n],''),read(images[n],' اقرأ كل صف بتأنٍ وتحقق من كل رقم مرتين.')]);
   if(a.status==='rejected'&&b.status==='rejected')throw a.reason;
   let rows;
@@ -1233,12 +1235,12 @@ function review(found,trusted,files){
    dlg.addEventListener('close',()=>URL.revokeObjectURL(i.src),{once:true})});
   const n=found.filter(p=>p.doubt&&Object.keys(p.doubt).length).length;
   document.getElementById('warn').textContent=n?'⚠ '+n+' سطر يحتاج مراجعة (الخانات الصفراء).':'ألقِ نظرة على الأرقام قبل الحفظ.';
-  if(found.some(p=>p.single))document.getElementById('warn').textContent='⚠ نجحت قراءة واحدة فقط، قارن كل الأرقام بالصورة.';
+  if(found.some(p=>p.single))document.getElementById('warn').textContent='⚠ قراءة سريعة: قارن كل الأرقام بالصورة.';
 }
 function listed(){return new Set([...document.querySelectorAll('#rv [data-k="name"]')].map(i=>key(i.value.slice(0,24))).filter(Boolean))}
 
 /* ===== Gemini: المفتاح يُحفظ في هذا الجهاز فقط ولا يدخل في الحفظ المشترك ===== */
-const GK='helper-gemini-key',MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-latest'];
+const GK='helper-gemini-key',MODELS=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-flash-latest'];
 const getKey=()=>{try{return localStorage.getItem(GK)||''}catch(e){return memKey}};let memKey='';
 const setKey=v=>{memKey=v;try{v?localStorage.setItem(GK,v):localStorage.removeItem(GK)}catch(e){}};
 const fail=code=>Object.assign(new Error(code),{code});
@@ -1249,7 +1251,7 @@ const gemini=apiKey=>({pdf:true,json:async(text,o)=>{
  if(!apiKey)throw fail('gem_key');
  const file=o.images,mime=/\.pdf$/i.test(file.name)?'application/pdf':file.type||'image/jpeg';
  if(file.size>14e6)throw fail('too_big');
- let body=JSON.stringify({contents:[{parts:[{inline_data:{mime_type:mime,data:await b64(file)}},{text}]}],generationConfig:{responseMimeType:'application/json'}});
+ let body=JSON.stringify({contents:[{parts:[{inline_data:{mime_type:mime,data:await b64(file)}},{text}]}],generationConfig:{responseMimeType:'application/json',thinkingConfig:{thinkingLevel:'low'}}});
  let last;
  for(const model of MODELS){
   let r,t;
@@ -1257,20 +1259,23 @@ const gemini=apiKey=>({pdf:true,json:async(text,o)=>{
   for(let n=1;;n++){
    const start=Date.now();
    try{
-    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body,signal:AbortSignal.timeout?AbortSignal.timeout(180000):undefined});
+    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body,signal:AbortSignal.timeout?AbortSignal.timeout(75000):undefined});
     t=await r.text();break;
    }catch(e){
     const slow=e.name==='TimeoutError'||e.name==='AbortError';
+    if(slow&&model!==MODELS[MODELS.length-1]){last=Object.assign(fail('gem_net'),{info:'انتهت المهلة'});r=null;break}
     if(n<3&&!slow){await new Promise(ok=>setTimeout(ok,n*2000));continue}
     throw Object.assign(fail('gem_net'),{info:(navigator.onLine===false?'الموبايل غير متصل بالإنترنت':slow?'انتهت المهلة والإنترنت بطيء':'انقطع الاتصال بعد '+n+' محاولات')+' | '+e.name+' | '+Math.round((Date.now()-start)/1000)+' ثانية | '+(body.length/1e6).toFixed(1)+' ميغا | '+String(e.message).slice(0,150)});
    }
   }
+  if(!r)continue;
   if(r.ok){
    try{
     const d=JSON.parse(t),out=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
     return JSON.parse(out.replace(/^\s*```(?:json)?|```\s*$/g,''));
    }catch(e){last=fail('invalid_json');continue}
   }
+  if(r.status===400&&/thinking/i.test(t)&&body.includes('thinkingConfig')){body=body.replace(',"thinkingConfig":{"thinkingLevel":"low"}','');last=fail('gem_400');continue}
   if(r.status===400&&/thinking/i.test(t)&&body.includes('thinkingConfig')){body=body.replace(',"thinkingConfig":{"thinkingLevel":"low"}','');last=fail('gem_400');continue}
   if(r.status===401||r.status===403||/API.?key/i.test(t))throw fail('gem_key');
   last=Object.assign(fail(r.status===429?'gem_limit':'gem_'+r.status),{info:'رمز الخطأ '+r.status+' | '+t.replace(/\s+/g,' ').slice(0,200)});
