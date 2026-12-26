@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -2849,5 +2851,29 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 })();
 </script>
 
+<!-- زر ملء الشاشة -->
+<button id="fsb" type="button" aria-label="ملء الشاشة" style="position:fixed;left:4px;bottom:calc(4px + env(safe-area-inset-bottom,0px));opacity:.25;transition:opacity .3s;-webkit-tap-highlight-color:transparent;z-index:2147483000;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--a,#d9782a);background:#2a1a0fd9;color:#fff;display:flex!important;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path id="fsi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<script>
+(function(){
+ var b=document.getElementById('fsb'),el=document.documentElement;
+ var go=el.requestFullscreen||el.webkitRequestFullscreen;
+ function on(){return document.fullscreenElement||document.webkitFullscreenElement}
+ /* مفتوح من الشاشة الرئيسية: لا يوجد شريط متصفح أصلاً */
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){b.remove();return}
+ function toggle(){
+  if(on())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else if(go){var p=go.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){alert('المتصفح لم يسمح بملء الشاشة')})}
+  else alert('هذا المتصفح لا يدعم ملء الشاشة. في آيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح الموقع من الأيقونة.');
+ }
+ /* ظاهر بشفافية 25%، يختفي بعد 30 ثانية أو بعد استعماله، ولمس مكانه يعيده */
+ var shown=true,timer;
+ function hide(){shown=false;clearTimeout(timer);b.style.opacity='0';b.blur()}
+ function show(){shown=true;b.style.opacity='.25';clearTimeout(timer);timer=setTimeout(hide,30000)}
+ b.onclick=function(){if(!shown){show();return}toggle();hide()};
+ show();
+ function icon(){document.getElementById('fsi').setAttribute('d',on()?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}
+ document.addEventListener('fullscreenchange',icon);document.addEventListener('webkitfullscreenchange',icon);
+})();
+</script>
 </body>
 </html>
