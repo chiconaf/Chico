@@ -116,7 +116,7 @@ canvas.swap{animation:fade .22s ease-out}
 body.light #vm{background:#fff;color:#1d2436}
 </style>
 <style>/* الأسماء ثابتة */
-[data-a=add],[data-a=del],#dock button.add,dialog #del,dialog label:has(#rm),#gone{display:none!important}
+#dock button.add,dialog #del,dialog label:has(#rm),#gone{display:none!important}
 </style>
 </head>
 <body class="locked">
@@ -171,7 +171,7 @@ document.getElementById('eye').onclick=function(){var h=i.type==='password';i.ty
 <div id="tools">
 <button class="main" data-a="add">➕ إضافة اسم</button>
 <button class="danger" data-a="del">➖ حذف اسم</button>
-<button data-a="bulk">👥 إضافة عدة أسماء</button>
+<button data-a="bulk">👥 إضافة عدة أسماء</button><button class="danger" data-a="delmany">🗑 حذف عدة أسماء</button>
 <button data-a="imp" id="imp">📄 استيراد صورة أو PDF</button>
 <button data-a="gkey" id="gkey">🔑 مفتاح Gemini</button>
 <button data-a="undo">↩️ تراجع</button>
@@ -515,12 +515,15 @@ function pickQuality(w){RESW=w===true;RESCB=typeof w==='function'?w:null;let m=d
 /* نسخ رسالة الإحصائيات بعد حفظ الصورة */
 function report(now){const two=n=>String(n).padStart(2,'0'),h=now.getHours();
  const top=S.data[S.day].filter(p=>p.t>0).sort((a,b)=>b.t-a.t).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+p.t+' تذكرة');
+ const mins=p=>p.d*1440+p.h*60+p.m;
+ const hours=S.data[S.day].filter(p=>mins(p)>0).sort((a,b)=>mins(b)-mins(a)).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+Math.floor(mins(p)/60)+' ساعة'+(mins(p)%60?' و '+mins(p)%60+' دقيقة':''));
  const rated=S.data[S.day].filter(p=>p.t>=50&&p.r!=null).sort((a,b)=>b.r-a.r||b.t-a.t).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+p.r.toFixed(2)+' ('+p.t+' تذكرة)');
  return ['# إحصائيات||  <:OneState:1501316193896890582> ','',
  'إليكم إحصائيات اليوم التي تعكس جهودكم ومستوى إنجازكم خلال فترة العمل، ونقدر كل ما تقدمونه من وقت واهتمام في سبيل تقديم أفضل تجربة دعم للاعبين.','',
  '- التاريخ :  '+now.getFullYear()+'/'+two(now.getMonth()+1)+'/'+two(now.getDate()),
  '- وقت استخراج الإحصائيات:'+(h%12||12)+':'+two(now.getMinutes())+' '+(h<12?'AM':'PM'),'',
  '# توب 3 في عدد التذاكر :','','**',...top,'**','',
+ '# توب 3 في عدد الساعات :','','**',...hours,'**','',
  '# توب 3 في التقييم :','','**',...rated,'**','',
  '**كل الشكر لكم على جهودكم ومتابعتكم المستمرة للتذاكر، فسرعة الاستجابة والحرص على مساعدة اللاعبين تعكس روح المسؤولية والالتزام داخل الفريق.**','',
  '- ملاحظة مهمة بخصوص التقييمات :',
@@ -555,8 +558,13 @@ const act={
  undo,
  add:()=>edit(),
  del:()=>{if(!S.data[S.day].length)return msg('لا توجد أسماء');
-  modal(`<h3>حذف اسم من كل الأيام</h3><label>اختر الاسم<select id="dn" required><option value="">—</option></select></label>`,()=>{const id=$('dn').value;S.data=S.data.map(L=>L.filter(v=>v.id!==id))});
+  modal(`<h3>حذف اسم من كل الأيام</h3><label>اختر الاسم<select id="dn" required><option value="">—</option></select></label>`,()=>{const id=$('dn').value,p=rows().find(v=>v.id===id);if(!p)return false;const k=key(p.name);S.gone=[...new Set([...S.gone,k])];S.extra=(S.extra||[]).filter(n=>key(n)!==k);S.data=S.data.map(L=>L.filter(v=>key(v.name)!==k))});
   rows().forEach(p=>$('dn').add(new Option(p.name,p.id)));dlg.querySelector('button.main').textContent='حذف'},
+ delmany:()=>{if(!S.data[S.day].length)return msg('لا توجد أسماء');
+  modal('<h3>حذف عدة أسماء</h3><p class="hint">أشّر على الأسماء المطلوبة وستُحذف من كل أيام الأسبوع</p><div id="dm" style="max-height:50vh;overflow:auto"></div>',()=>{const ks=new Set([...document.querySelectorAll('#dm input:checked')].map(i=>i.value));if(!ks.size)return false;
+   S.gone=[...new Set([...S.gone,...ks])];S.extra=(S.extra||[]).filter(n=>!ks.has(key(n)));S.data=S.data.map(L=>L.filter(v=>!ks.has(key(v.name))));setTimeout(()=>msg('تم حذف '+ks.size+'، ويمكنك التراجع'),0)});
+  rows().forEach(p=>{const l=document.createElement('label'),c=document.createElement('input');l.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 2px;font-size:15px';c.type='checkbox';c.value=key(p.name);c.style.cssText='width:20px;height:20px;margin:0;flex:none';l.append(c,p.name);$('dm').append(l)});
+  const b=dlg.querySelector('button.main'),n=()=>{const c=document.querySelectorAll('#dm input:checked').length;b.textContent='حذف'+(c?' ('+c+')':'');b.disabled=!c};$('dm').onchange=n;n()},
  bulk:()=>modal('<h3>إضافة عدة أسماء</h3><label>اكتب كل اسم في سطر<textarea id="b" rows="8"></textarea></label>',()=>{$('b').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>{const name=s.slice(0,24).trim();if(!S.data[0].some(v=>key(v.name)===key(name))){S.extra=[...(S.extra||[]),name];S.data.forEach(L=>L.push(blank(key(name),name)))}})}),
  copy:()=>modal(`<h3>نسخ أرقام إلى ${DAYS[S.day]}</h3><label>من يوم<select id="s">${opts()}</select></label><p class="hint">ستُستبدل أرقام ${DAYS[S.day]} الحالية.</p>`,()=>{S.data[S.day]=S.data[+$('s').value].map(p=>({...p}))}),
  settings:()=>{modal(`<h3>الإعدادات</h3>${fld('ti','عنوان اللوحة','text','maxlength="40"')}${fld('tg','هدف التقييم','number','min="1" max="4.99" step="0.01"')}<label>الشعار<input id="lg" type="file" accept="image/*"></label>`,()=>{
@@ -2490,6 +2498,7 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 })();
 </script>
 
-<style>/* ترتيب الأزرار حسب الأهمية */#tools [data-a=imp]{order:1!important}#tools [data-a=bulk]{order:2!important}#tools [data-a=png]{order:3!important}#tools [data-a=undo]{order:4!important}#tools [data-a=gkey]{order:5!important}#tools [data-a=theme]{order:6!important}#tools [data-a=settings]{order:7!important}#tools [data-a=clear]{order:8!important}</style>
+<style>/* ترتيب الأزرار حسب الأهمية */#tools [data-a=imp]{order:1!important}#tools [data-a=add]{order:2!important}#tools [data-a=del]{order:3!important}#tools [data-a=bulk]{order:4!important}#tools [data-a=png]{order:5!important}#tools [data-a=undo]{order:6!important}#tools [data-a=gkey]{order:7!important}#tools [data-a=theme]{order:8!important}#tools [data-a=settings]{order:9!important}#tools [data-a=clear]{order:10!important}#tools [data-a=add],#tools [data-a=del]{grid-column:auto!important;min-height:52px!important;font-size:14px!important;margin:0!important}</style>
+<style>#tools [data-a=delmany]{order:4!important;grid-column:1/-1!important}</style>
 </body>
 </html>
