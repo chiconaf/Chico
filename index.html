@@ -2591,19 +2591,19 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 
  /* ===== قراءة الصور بـ Gemini ===== */
  var PROMPT='This is a screenshot of a game admin panel (Info tab) for ONE player. Read the values EXACTLY as printed and return JSON only:\n{"nickname":"full text after \'Player nickname:\' e.g. \'Helper Bobad\'","flagged":int,"weekly_rating":"text exactly as shown after \'Weekly average rating:\' before the parentheses, e.g. \'4.73753\'","weekly_count":int (the number inside the parentheses after the weekly rating),"last_week_time":"text exactly as shown after \'Last week time:\' e.g. \'1.13:53:23\' or \'20:05:16\'"}\nUse ONLY the Weekly line (not Monthly or Total) and the "Last week time" line (not "Last week average time"). If a value is not visible use null.';
- function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var m=1800,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.9).split(',')[1])};im.onerror=function(){rej(new Error('تعذر فتح الصورة'))};im.src=u})}
+ function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=function(){rej(new Error('تعذر فتح الصورة'))};im.src=u})}
  async function ask(b64){
   var k=key();if(!k)throw new Error('المفتاح غير موجود');
   var body=JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:b64}},{text:PROMPT}]}],generationConfig:{responseMimeType:'application/json',temperature:0,thinkingConfig:{thinkingLevel:'low'}}}),last;
   for(var mi=0;mi<MODELS.length;mi++){
-   for(var n=1;n<=3;n++){
+   for(var n=1;n<=5;n++){
     var r,t;
     try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODELS[mi]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:body,signal:AbortSignal.timeout?AbortSignal.timeout(75000):undefined});t=await r.text()}
-    catch(e){last=new Error(navigator.onLine===false?'لا يوجد اتصال بالإنترنت':'تعذر الاتصال بـ Gemini');if(n<3){await new Promise(function(o){setTimeout(o,n*2000)});continue}break}
+    catch(e){last=new Error(navigator.onLine===false?'لا يوجد اتصال بالإنترنت':'تعذر الاتصال بـ Gemini');if(n<3){await new Promise(function(o){setTimeout(o,n*1500)});continue}break}
     if(r.ok){try{var j=JSON.parse(t),out=((j.candidates&&j.candidates[0]&&j.candidates[0].content.parts)||[]).filter(function(p){return!p.thought}).map(function(p){return p.text||''}).join('');return JSON.parse(out.replace(/^\s*```(?:json)?|```\s*$/g,''))}catch(e){last=new Error('رد غير مفهوم من Gemini');break}}
     if(r.status===400&&/thinking/i.test(t)&&body.indexOf('thinkingConfig')>-1){body=body.replace(',"thinkingConfig":{"thinkingLevel":"low"}','');n--;continue}
     if(r.status===401||r.status===403||/API.?key/i.test(t))throw new Error('المفتاح غير صحيح أو غير مفعّل');
-    if(r.status===429){last=new Error('وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب');if(n<3){await new Promise(function(o){setTimeout(o,4000*n)});continue}break}
+    if(r.status===429){last=new Error('وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب');if(n<5){await new Promise(function(o){setTimeout(o,(2500+Math.random()*2000)*n)});continue}break}
     last=new Error('خطأ '+r.status);break;
    }
   }
@@ -2640,7 +2640,7 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
     done++;bar.style.width=Math.round(done/files.length*100)+'%';st.textContent='تمت قراءة '+done+' من '+files.length+'…';
    }
   }
-  await Promise.all([work(),work(),work()]);
+  var pool=[];for(var w=0;w<Math.min(8,files.length);w++)pool.push(work());await Promise.all(pool);
   busy=false;pr.style.display='none';
   var bad=data.filter(function(x){return!ok(x)}).length;
   st.textContent='تمت قراءة '+added+' هيلبر.'+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
