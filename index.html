@@ -211,7 +211,7 @@ const NUM=['d','h','m','t','f'],blank=(id,name)=>({id,name,d:0,h:0,m:0,t:0,f:0,r
 // fixed roster for every day; numbers stay per day
 const ROSTER='August,Bobad,Dallas,Dior,Enzo,Filah,Franjo,Good,Grmacha,Hagar,Jax,Latcha,Lyra,Mely,Mg,Mora,Mot,Mujtaba,Naya,October,PAPAY,Paris,Professor,Shebo,Syr,Zen,Ziad'.split(',');
 function norm(o){const num=v=>Math.max(0,+v||0);
- const names=[...ROSTER,...(Array.isArray(o.extra)?o.extra:[]).map(n=>String(n).slice(0,24))];
+ const names=[...ROSTER.filter(n=>!(Array.isArray(o.gone)?o.gone:[]).includes(key(n))),...(Array.isArray(o.extra)?o.extra:[]).map(n=>String(n).slice(0,24))];
   return o.data.map(L=>names.map(name=>{const k=key(name),p=L.find(v=>key(String(v.name))===k),e=blank(k,name);if(!p)return e;
   NUM.forEach(n=>e[n]=num(p[n]));e.r=p.r==null?null:Math.min(5,num(p.r));return e}))}
 let hadLocal=false;
@@ -223,14 +223,15 @@ try{history.scrollRestoration='manual'}catch(e){}
 const WEEK='2026-12-25',empty=()=>[[],[],[],[],[],[],[]],stale=S.week!==WEEK;
 if(stale){S.data=empty();S.week=WEEK}
 S.data=norm(S);
-const SHARED=['title','target','logo','data','week','extra'],pick=()=>JSON.parse(JSON.stringify(Object.fromEntries(SHARED.map(k=>[k,S[k]]))));
+S.gone=Array.isArray(S.gone)?S.gone:[];
+const SHARED=['title','target','logo','data','week','extra','gone'],pick=()=>JSON.parse(JSON.stringify(Object.fromEntries(SHARED.map(k=>[k,S[k]]))));
 let ref=null,ready=false,dirty=false,writing=false;
 async function push(){if(!ref||!ready||writing)return;writing=true;
  try{while(dirty){dirty=false;await ref.set(pick())}}catch(e){msg('لم يُحفظ في الموقع، التعديل محفوظ في هذا الجهاز فقط')}writing=false}
 const HKEY=KEY+'-undo';let hist=[],last=JSON.stringify(pick());
 try{const a=JSON.parse(localStorage.getItem(HKEY));if(Array.isArray(a)&&!stale)hist=a}catch(e){}
 const keep=()=>{try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(e){}const b=document.querySelector('[data-a=undo]');if(b)b.disabled=!hist.length};
-function undo(){if(!hist.length)return;const o=JSON.parse(hist.pop());Object.assign(S,o);S.data=norm(S);last=JSON.stringify(pick());keep();local();dirty=true;push();loadLogo();render();msg('تم التراجع')}
+function undo(){if(!hist.length)return;const o=JSON.parse(hist.pop());o.gone=o.gone||[];Object.assign(S,o);S.data=norm(S);last=JSON.stringify(pick());keep();local();dirty=true;push();loadLogo();render();msg('تم التراجع')}
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(local.t);local.t=setTimeout(()=>window.bootSnap&&window.bootSnap(),800)};
 async function sync(){let db=null;try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){}
  if(!db)return;
@@ -956,7 +957,7 @@ setTimeout(function(){t.dataset.out=1;t.animate([{transform:'none'},{transform:'
 #tools [data-a=add]{order:1;grid-column:1/-1!important;min-height:60px;font-size:17px;margin-bottom:4px}
 #tools [data-a=bulk]{order:1;grid-column:1/-1!important}
 #tools [data-a=imp]{order:1;grid-column:1/-1!important}#tools [data-a=gkey]{order:5}
-#tools [data-a=undo]{order:2}#tools [data-a=theme]{order:3}#tools [data-a=png]{order:4}#tools [data-a=settings]{order:5}
+#tools [data-a=undo]{order:2}#tools [data-a=theme]{order:3}#tools [data-a=png]{order:4}#tools [data-a=settings]{order:5;grid-column:1/-1!important}
 #tools [data-a=del]{order:6}#tools [data-a=clear]{order:7}
 #tools [data-a=clear]{grid-column:1/-1!important}
 #tools [data-a=del],#tools [data-a=clear]{min-height:42px;font-size:12px;margin-top:8px}
@@ -1181,9 +1182,22 @@ async function embedded(file){
  try{return clean(JSON.parse(t.slice(i+6,j))).map(p=>({...p,doubt:{}}))}catch(e){return null}
 }
 const L={t:'التذاكر',f:'الفلاغ',r:'التقييم',d:'أيام',h:'ساعات',m:'دقائق'};
+function askMode(done){
+ const d=document.createElement('dialog');d.dir='rtl';d.id='mode';
+ const k=listed(),gone=S.data[S.day].filter(o=>!k.has(key(o.name))).length;
+ const opt=(m,t,h)=>'<button type="button" data-m="'+m+'" style="display:block;width:100%;height:auto;margin-top:10px;padding:14px;text-align:start;white-space:normal;line-height:1.7"><b style="display:block;font-size:15px">'+t+'</b><small style="display:block;margin-top:4px;opacity:.75;font-weight:400;font-size:12px">'+h+'</small></button>';
+ d.innerHTML='<h3 style="margin-bottom:4px">طريقة إضافة الأسماء</h3><p class="hint">اختر ما تريد فعله بالقائمة السابقة</p>'
+  +opt('keep','➕ الاحتفاظ بالأسماء السابقة وإضافة هذه','تبقى القائمة الحالية كما هي وتُضاف إليها الأسماء الجديدة')
+  +opt('replace','🔄 إزالة الأسماء السابقة وإضافة هذه','تُزال من جميع أيام الأسبوع الأسماء غير الموجودة في الملف'+(gone?' (عددها اليوم: '+gone+')':'')+' ويمكنك التراجع')
+  +'<button type="button" data-m="" style="display:block;width:100%;margin-top:16px">إلغاء</button>';
+ d.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;d.close();if(b.dataset.m)done(b.dataset.m)};
+ d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+}
 function review(found,trusted,files){
+ let mode='';
  modal('<h3>مراجعة قبل الإضافة — '+DAYS[S.day]+'</h3><p class="hint">تأكد من الأسماء والأرقام. الخانة الفارغة لا تغيّر القيمة الحالية. لحذف سطر امسح اسمه.</p><div id="shots"></div><p class="hint" id="warn"></p><div id="rv"></div><label style="margin-top:10px"><input id="rm" type="checkbox" '+(trusted?'checked':'')+' style="width:auto;margin-inline-end:6px">احذف من كل الأيام الأسماء غير الموجودة في الورقة</label><p class="hint" id="gone"></p>',()=>{
   const keepSet=listed();if(!keepSet.size)return false;
+  if(!mode){askMode(m=>{mode=m;form.requestSubmit()});return false}
   
   document.querySelectorAll('#rv .it').forEach(row=>{
    const v=k=>row.querySelector('[data-k="'+k+'"]').value.trim(),name=v('name').slice(0,24);if(!name)return;
@@ -1194,6 +1208,12 @@ function review(found,trusted,files){
    }
    Object.keys(L).forEach(k=>{if(v(k)!=='')q[k]=k=='r'?Math.min(5,Math.max(0,+v(k)||0)):Math.max(0,Math.round(+v(k)||0))});
   });
+  if(mode==='replace'){
+   const out=n=>!keepSet.has(key(n));
+   S.gone=[...new Set([...S.gone,...ROSTER.filter(out).map(key)])];
+   S.extra=(S.extra||[]).filter(n=>!out(n));
+   S.data=S.data.map(D=>D.filter(o=>!out(o.name)));
+  }
   setTimeout(()=>msg('تم التحديث، ويمكنك التراجع'),0);
  });
  found.forEach(p=>{
@@ -1207,7 +1227,8 @@ function review(found,trusted,files){
  });
  const show=()=>{const k=listed(),gone=S.data[S.day].filter(o=>!k.has(key(o.name))).map(o=>o.name);
   document.getElementById('gone').textContent=!document.getElementById('rm').checked||!gone.length?'':'سيُحذف '+gone.length+': '+gone.join('، ')};
- dlg.querySelector('form').noValidate=true;document.getElementById('rv').oninput=show;document.getElementById('rm').onchange=show;show();
+ const form=dlg.querySelector('form');form.querySelector('button.main').textContent='حسناً';
+ form.noValidate=true;document.getElementById('rv').oninput=show;document.getElementById('rm').onchange=show;show();
   (files||[]).filter(f=>/^image\//.test(f.type)).forEach(f=>{const i=new Image();i.src=URL.createObjectURL(f);i.style.cssText='width:100%;border-radius:8px;margin-bottom:6px';document.getElementById('shots').append(i);
    dlg.addEventListener('close',()=>URL.revokeObjectURL(i.src),{once:true})});
   const n=found.filter(p=>p.doubt&&Object.keys(p.doubt).length).length;
@@ -1228,7 +1249,7 @@ const gemini=apiKey=>({pdf:true,json:async(text,o)=>{
  if(!apiKey)throw fail('gem_key');
  const file=o.images,mime=/\.pdf$/i.test(file.name)?'application/pdf':file.type||'image/jpeg';
  if(file.size>14e6)throw fail('too_big');
- const body=JSON.stringify({contents:[{parts:[{inline_data:{mime_type:mime,data:await b64(file)}},{text}]}],generationConfig:{responseMimeType:'application/json'}});
+ let body=JSON.stringify({contents:[{parts:[{inline_data:{mime_type:mime,data:await b64(file)}},{text}]}],generationConfig:{responseMimeType:'application/json'}});
  let last;
  for(const model of MODELS){
   let r,t;
@@ -1250,6 +1271,7 @@ const gemini=apiKey=>({pdf:true,json:async(text,o)=>{
     return JSON.parse(out.replace(/^\s*```(?:json)?|```\s*$/g,''));
    }catch(e){last=fail('invalid_json');continue}
   }
+  if(r.status===400&&/thinking/i.test(t)&&body.includes('thinkingConfig')){body=body.replace(',"thinkingConfig":{"thinkingLevel":"low"}','');last=fail('gem_400');continue}
   if(r.status===401||r.status===403||/API.?key/i.test(t))throw fail('gem_key');
   last=Object.assign(fail(r.status===429?'gem_limit':'gem_'+r.status),{info:'رمز الخطأ '+r.status+' | '+t.replace(/\s+/g,' ').slice(0,200)});
  }
@@ -2463,5 +2485,6 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 })();
 </script>
 
+<style>/* ترتيب الأزرار حسب الأهمية */#tools [data-a=imp]{order:1!important}#tools [data-a=bulk]{order:2!important}#tools [data-a=png]{order:3!important}#tools [data-a=undo]{order:4!important}#tools [data-a=gkey]{order:5!important}#tools [data-a=theme]{order:6!important}#tools [data-a=settings]{order:7!important}#tools [data-a=clear]{order:8!important}</style>
 </body>
 </html>
