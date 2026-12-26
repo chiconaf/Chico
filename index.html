@@ -2513,16 +2513,25 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 #hsd .hs-prog i{display:block;height:100%;width:0;background:var(--a,#d9782a);transition:width .25s}
 #hsd .hs-st{font-size:12.5px;color:#f2b766;min-height:18px;line-height:1.7}
 .light #hsd .hs-st{color:#9a5b00}
-#hsd .hs-wrap{overflow-x:auto;border:1px solid #8d97ab44;border-radius:12px;margin-top:6px}
-#hsd table{width:100%;border-collapse:collapse;font-size:12.5px}@media(max-width:520px){#hsd{padding:10px}#hsd th{font-size:11.5px;padding:7px 2px}#hsd td{padding:4px 1px}#hsd td.x{width:22px}}
-#hsd th{background:var(--a,#d9782a);color:#fff;padding:8px 6px;font-weight:800}
-#hsd td{padding:4px 5px;text-align:center;border-top:1px solid #8d97ab33}
-#hsd td[contenteditable],#hsd td span[contenteditable]{outline:none;border-radius:6px;min-width:22px}#hsd td span[contenteditable]{display:inline-block}
+#hsd .hs-sum{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--a,#d9782a);border-radius:16px;margin:8px 0;padding:8px 0;text-align:center}
+#hsd .hs-sum div+div{border-inline-start:1px solid #8d97ab33}
+#hsd .hs-sum small{display:block;font-size:10.5px;color:#8d97ab}#hsd .hs-sum b{font-size:18px;font-weight:900}
+#hsd .hs-wrap{overflow-x:auto;border:1px solid var(--a,#d9782a);border-radius:16px;padding:0 4px 4px}
+#hsd table{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:12px}
+#hsd th{color:#8d97ab;font-size:10.5px;padding:8px 2px;font-weight:700}
+#hsd td{padding:6px 2px;text-align:center;background:#8d97ab14;white-space:nowrap}
+#hsd td:first-child{border-radius:0 10px 10px 0}#hsd td:last-child{border-radius:10px 0 0 10px}
+#hsd td[contenteditable],#hsd td span[contenteditable]{outline:none;display:table-cell}#hsd td span[contenteditable]{display:inline-block;min-width:8px}
 #hsd td:focus,#hsd td span:focus{background:#f5b30133}
-#hsd tr.bad td{background:#ff5a5f22}
-#hsd td.x{cursor:pointer;color:#ff7377;font-weight:800;width:30px}
+#hsd td.nm{font-weight:800;text-align:start;direction:ltr}#hsd td.tk{font-size:17px;font-weight:900}
+#hsd td.du{color:#8d97ab;font-size:11px}
+#hsd .pill{display:inline-block;min-width:34px;padding:2px 5px;border-radius:20px;border:1px solid;font-weight:800;font-size:11px;color:var(--c)}
+#hsd tr.g1 td{background:#d9bb6c26}#hsd tr.g2 td{background:#c3ccdb26}#hsd tr.g3 td{background:#cf8f5526}
+#hsd tr.g1 .tk{color:#d9bb6c}#hsd tr.g3 .tk{color:#cf8f55}
+#hsd tr.bad td{background:#ff5a5f33}
+#hsd td.x{cursor:pointer;color:#ff7377;font-weight:800;width:18px}
 #hsd .hs-empty{padding:22px;text-align:center;color:#8d97ab;font-size:13px}
-#hsd .hs-note{font-size:12px;color:#8d97ab;margin:8px 2px 0;line-height:1.8}
+@media(max-width:520px){#hsd{padding:10px}}
 #hsp{display:none}
 @media print{
  @page{size:A4;margin:12mm}
@@ -2552,13 +2561,19 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
  function trunc2(v){var s=String(v).trim();if(s===''||isNaN(+s))return s;var p=s.split('.'),a=p[0],b=(p[1]||'')+'00';return a+'.'+b.slice(0,2)}
  function ok(r){var x=parseFloat(r.rating)*r.tickets;return isFinite(x)&&Math.abs(x-Math.round(x))<.01}
  function hrs(r){return(r.h===''?'—':r.h)+' ساعة و '+(r.m===''?'—':r.m)+' دقيقة'}
- function sortData(){data.sort(function(a,b){return String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase())})}
+ function sortData(){data.sort(function(a,b){return(+b.tickets||0)-(+a.tickets||0)})}
 
  function draw(){
   sortData();
-  var rows=data.map(function(r,i){
-   return '<tr class="'+(ok(r)?'':'bad')+'" data-i="'+i+'"><td>'+(i+1)+'</td><td contenteditable data-k="name">'+esc(r.name)+'</td><td contenteditable inputmode="numeric" data-k="tickets">'+esc(r.tickets)+'</td><td contenteditable inputmode="decimal" data-k="rating">'+esc(r.rating===''?'':trunc2(r.rating))+'</td><td contenteditable inputmode="numeric" data-k="flags">'+esc(r.flags)+'</td><td><span contenteditable inputmode="numeric" data-k="h">'+esc(r.h)+'</span> ساعة و <span contenteditable inputmode="numeric" data-k="m">'+esc(r.m)+'</span> دقيقة</td><td class="x" data-del="'+i+'">✕</td></tr>'});
-  $('#hsw').innerHTML=data.length?'<table><thead><tr><th>#</th><th>اسم الهيلبر</th><th>التكتات</th><th>التقييم</th><th>الفلاق</th><th>عدد الساعات</th><th></th></tr></thead><tbody>'+rows.join('')+'</tbody></table>':'<div class="hs-empty">لا توجد بيانات بعد. اضغط «إضافة صور» واختر لقطات الشاشة.</div>';
+   function ed(k,v){return' contenteditable inputmode="'+(k==='rating'?'decimal':'numeric')+'" data-k="'+k+'">'+esc(v)}
+   var tf=0,tt=0,tm=0;
+   var trs=data.map(function(r,i){
+    var has=r.rating!=='',v=has?+trunc2(r.rating):null,n=has?need({r:v,t:+r.tickets||0}):null,c=has?tier(v):'#6d778c';
+    tf+=+r.flags||0;tt+=+r.tickets||0;tm+=(+r.h||0)*60+(+r.m||0);
+    return '<tr class="'+(ok(r)?'':'bad ')+(i<3?'g'+(i+1):'')+'" data-i="'+i+'"><td>'+(i+1)+'</td><td class="nm" contenteditable data-k="name">'+esc(r.name)+'</td><td class="du"><span'+ed('h',r.h)+'</span> س و <span'+ed('m',r.m)+'</span> د</td><td class="tk"'+ed('tickets',r.tickets)+'</td><td'+ed('flags',r.flags)+'</td><td><span class="pill" style="--c:'+c+'"'+ed('rating',has?trunc2(r.rating):'')+'</span></td><td><span class="pill" style="--c:'+(n===0?'#79b593':n==null?'#6d778c':'#cdb678')+'">'+(n===0?'✓ محقق':n==null?'—':'★ +'+n)+'</span></td><td class="x" data-del="'+i+'">✕</td></tr>'});
+   function box(l,v){return'<div><small>'+l+'</small><b>'+v+'</b></div>'}
+   $('#hssum').innerHTML=data.length?'<div class="hs-sum">'+box('إجمالي الفلاغ',tf)+box('إجمالي التذاكر',tt.toLocaleString('en'))+box('إجمالي المدة',Math.floor(tm/60)+' س')+box('الهيلبرز',data.length)+'</div>':'';
+   $('#hsw').innerHTML=data.length?'<table><thead><tr><th>#</th><th>الهيلبر</th><th>المدة</th><th>التذاكر</th><th>الفلاغ</th><th>التقييم</th><th>لهدف '+S.target.toFixed(2)+'</th><th></th></tr></thead><tbody>'+trs.join('')+'</tbody></table>':'<div class="hs-empty">اضغط «إضافة صور»</div>';
   $('#hsc').textContent=data.length?data.length+' هيلبر':'';
   ['hspdf','hspng','hscopy'].forEach(function(id){$('#'+id).disabled=!data.length});
  }
@@ -2567,7 +2582,7 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
   +'<p class="hint">اختر حتى 40 لقطة شاشة دفعة واحدة من صفحة Info للهيلبرز، وسيقرأها Gemini ويجمعها في جدول واحد. الصور الجديدة تُضاف للجدول الحالي، و«جدول جديد» يمسحه.</p>'
   +'<div class="hs-bar"><button class="main" id="hsadd">إضافة صور</button><button id="hspdf">حفظ PDF</button><button id="hspng">حفظ صورة</button><button id="hscopy">نسخ</button><button class="danger" id="hsclr">جدول جديد</button></div>'
   +'<div class="hs-prog" id="hspr"><i></i></div><div class="hs-st" id="hsst"></div>'
-  +'<div class="hs-wrap" id="hsw"></div>'
+  +'<div id="hssum"></div><div class="hs-wrap" id="hsw"></div>'
   +'<p class="hs-note">اضغط أي خانة لتعديلها. الصف الأحمر: التقييم × التكتات لا يعطي عددًا صحيحًا، فغالبًا هناك رقم مقروء خطأ. التقييم مقطوع إلى خانتين (4.7451 ← 4.74) وليس مقرّبًا. يُحسب عدد الساعات من «Last week time» ويُحوَّل اليوم إلى 24 ساعة.</p>'
   +'<div class="bar" style="margin-top:10px"><button type="button" id="hsno">إغلاق</button></div>';
   $('#hsno').onclick=function(){d.close()};
@@ -2656,27 +2671,26 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
   window.addEventListener('afterprint',done);
   setTimeout(function(){window.print();setTimeout(function(){if(document.body.classList.contains('hs-printing')&&!matchMedia('print').matches)done()},1500)},80);
  }
- function toPNG(){
-  var light=document.body.classList.contains('light'),A=(getComputedStyle(document.body).getPropertyValue('--a')||'').trim()||'#d9782a';
-  var bg=light?'#ffffff':'#0c111c',fg=light?'#1b2233':'#e8ebf2',line=light?'#cdd3e0':'#2b3550';
-  var W=1200,pad=40,top=150,rh=60,H=top+rh*(data.length+1)+pad+20,s=2,c=document.createElement('canvas');c.width=W*s;c.height=H*s;var g=c.getContext('2d');g.scale(s,s);
-  g.fillStyle=bg;g.fillRect(0,0,W,H);g.direction='rtl';g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle=A;g.font='900 44px AS,system-ui,sans-serif';g.fillText('إحصائيات الهيلبرز',W/2,60);
-  g.fillStyle=light?'#5b657d':'#8d97ab';g.font='600 22px AS,system-ui,sans-serif';g.fillText(stamp()+' • '+data.length+' هيلبر',W/2,104);
-  var cols=[70,260,150,150,130,320],tw=cols.reduce(function(a,b){return a+b},0),x0=(W-tw)/2,hd=['#','اسم الهيلبر','التكتات','التقييم','الفلاق','عدد الساعات'];
-  function rowDraw(y,vals,head,bad,odd){
-   g.fillStyle=head?A:bad?(light?'#ffe1e3':'#4a2229'):odd?(light?'#f3f5fa':'#121a2b'):bg;g.fillRect(x0,y,tw,rh);
-   var x=x0+tw;vals.forEach(function(v,i){x-=cols[i];g.fillStyle=head?'#fff':fg;g.font=(head?'800':'700')+' 26px AS,system-ui,sans-serif';g.fillText(String(v),x+cols[i]/2,y+rh/2+1);});
-   g.strokeStyle=line;g.lineWidth=1;g.strokeRect(x0,y,tw,rh);
+  /* يشغّل دوال اللوحة الأصلية على بيانات هذا الجدول ثم يعيد كل شيء كما كان */
+  function withHelpers(fn){
+   var day=S.day,old=S.data[day],sort=S.sort;
+   S.data[day]=data.map(function(r,i){return{id:'hs'+i,name:String(r.name),d:0,h:+r.h||0,m:+r.m||0,t:+r.tickets||0,f:+r.flags||0,r:r.rating===''?null:+trunc2(r.rating)}});S.sort='t';
+   try{return fn()}finally{S.data[day]=old;S.sort=sort}
   }
-  rowDraw(top,hd,true);
-  data.forEach(function(r,i){rowDraw(top+rh*(i+1),[i+1,r.name,r.tickets,r.rating===''?'':trunc2(r.rating),r.flags,hrs(r)],false,!ok(r),i%2)});
-  c.toBlob(function(b){
-   var f=new File([b],'helpers-stats.png',{type:'image/png'});
-   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){})}
-   else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='helpers-stats.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
-  },'image/png');
- }
+  function toPNG(){d.close();pickQuality(function(q){saveBoard(q,false)})}
+  function saveBoard(q,warn){
+   if(act.busy)return;act.busy=true;savedToast('يرجى الانتظار','جاري التنزيل…',true);
+   setTimeout(async function(){try{
+    var o=null;
+    for(var f=1;!o&&f>.2;f*=.7){var sv=cv,sx=x;try{var c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});cv=c;x=g;EX={k:q.k*f,px:q.px*f};WARN=warn;withHelpers(draw);if(g.getImageData(c.width>>1,c.height>>1,1,1).data[3])o=c}catch(e){}finally{cv=sv;x=sx;EX=null;WARN=false}}
+    draw();if(!o)throw 0;
+    var png=await encodePng(o,'',q.mb*1048576);
+    if(await showPng((warn?'helpers-warning-':'helpers-stats-')+q.mb+'MB.png',png)){
+     withHelpers(function(){askDiscord(null,warn);
+      if(!warn&&low().length){var b=document.createElement('button');b.type='button';b.textContent='⚠ من يحتاج تعديل تقييمه';b.style.cssText='width:100%;margin-top:8px';b.onclick=function(){document.getElementById('dsc').close();saveBoard(q,true)};document.getElementById('dsc').appendChild(b)}});
+    }
+   }catch(e){document.getElementById('saved')?.remove();msg('تعذر إنشاء الصورة، جرّب دقة أقل')}finally{act.busy=false}},450);
+  }
  function toCopy(){
   var t=['اسم الهيلبر\tالتكتات\tالتقييم\tالفلاق\tعدد الساعات'].concat(data.map(function(r){return[r.name,r.tickets,r.rating===''?'':trunc2(r.rating),r.flags,hrs(r)].join('\t')})).join('\n');
   var done=function(){var s=$('#hsst');s.textContent='تم النسخ'};
