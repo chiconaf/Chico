@@ -1223,6 +1223,9 @@ const setKey=v=>{memKey=v;try{v?localStorage.setItem(GK,v):localStorage.removeIt
 const fail=code=>Object.assign(new Error(code),{code});
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 const gemini=apiKey=>({pdf:true,json:async(text,o)=>{
+ /* المفتاح حروف إنجليزية وأرقام فقط: أي رمز مخفي يوقف الطلب قبل إرساله */
+ apiKey=apiKey.replace(/[^A-Za-z0-9._-]/g,'');
+ if(!apiKey)throw fail('gem_key');
  const file=o.images,mime=/\.pdf$/i.test(file.name)?'application/pdf':file.type||'image/jpeg';
  if(file.size>14e6)throw fail('too_big');
  const body=JSON.stringify({contents:[{parts:[{inline_data:{mime_type:mime,data:await b64(file)}},{text}]}],generationConfig:{responseMimeType:'application/json'}});
@@ -1238,7 +1241,7 @@ const gemini=apiKey=>({pdf:true,json:async(text,o)=>{
    }catch(e){
     const slow=e.name==='TimeoutError'||e.name==='AbortError';
     if(n<3&&!slow){await new Promise(ok=>setTimeout(ok,n*2000));continue}
-    throw Object.assign(fail('gem_net'),{info:(navigator.onLine===false?'الموبايل غير متصل بالإنترنت':slow?'انتهت المهلة والإنترنت بطيء':'انقطع الاتصال بعد '+n+' محاولات')+' | '+e.name+' | '+Math.round((Date.now()-start)/1000)+' ثانية | '+(body.length/1e6).toFixed(1)+' ميغا'});
+    throw Object.assign(fail('gem_net'),{info:(navigator.onLine===false?'الموبايل غير متصل بالإنترنت':slow?'انتهت المهلة والإنترنت بطيء':'انقطع الاتصال بعد '+n+' محاولات')+' | '+e.name+' | '+Math.round((Date.now()-start)/1000)+' ثانية | '+(body.length/1e6).toFixed(1)+' ميغا | '+String(e.message).slice(0,150)});
    }
   }
   if(r.ok){
@@ -1271,7 +1274,7 @@ function keyBox(){
   ['اضغط <b>حفظ</b> وبعدها اضغط زر الاستيراد واختر الصورة أو ملف PDF',box('<div class="kg-r" dir="rtl">'+btn('حفظ',1)+btn('إلغاء')+'</div>')]
  ];
  const css='<style>.kg{list-style:none;counter-reset:k;padding:0;margin:0;font-size:14px;line-height:1.8}.kg li{counter-increment:k;position:relative;padding-inline-start:34px;margin-bottom:14px;overflow-wrap:anywhere}.kg li::before{content:counter(k);position:absolute;inset-inline-start:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--a,#d9822f);color:#fff;font-weight:700;font-size:12px;line-height:24px;text-align:center}.kg a{color:inherit;text-decoration:underline}.kg-pic{margin-top:6px;padding:10px;border-radius:10px;border:1px solid #8d97ab66;background:#8d97ab1a;font:12px/1.6 system-ui,sans-serif;text-align:left}.kg-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}.kg-f{flex:1;min-width:0;padding:4px 8px;border-radius:7px;border:1px solid #8d97ab66}.kg-b{padding:4px 12px;border-radius:7px;border:1px solid #8d97ab66;font-weight:700}.kg-hot{outline:2px solid var(--a,#d9822f);outline-offset:1px}</style>';
- modal(css+'<h3>🔑 مفتاح Gemini</h3><p class="hint">طريقة أخذ المفتاح (مجاني) بعشر خطوات<br>الرسوم توضيحية وقد يختلف شكل الموقع قليلاً</p><ol class="kg">'+steps.map(x=>'<li>'+x[0]+(x[1]||'')+'</li>').join('')+'</ol><label>المفتاح<input id="gk" type="password" dir="ltr" autocomplete="off"></label><p class="hint">🔒 المفتاح يبقى في هذا الجهاز فقط<br>🚫 لا ترسله لأحد<br>💳 لا تربط حساب دفع حتى يبقى مجانياً<br>📄 في النسخة المجانية قد تستخدم Google الملفات لتحسين خدماتها<br>🗑 لمسح المفتاح اترك الخانة فارغة واضغط حفظ</p>',()=>{const v=document.getElementById('gk').value.trim();setKey(v);setTimeout(()=>msg(v?'تم حفظ المفتاح، اضغط استيراد':'تم مسح المفتاح'),0)});
+ modal(css+'<h3>🔑 مفتاح Gemini</h3><p class="hint">طريقة أخذ المفتاح (مجاني) بعشر خطوات<br>الرسوم توضيحية وقد يختلف شكل الموقع قليلاً</p><ol class="kg">'+steps.map(x=>'<li>'+x[0]+(x[1]||'')+'</li>').join('')+'</ol><label>المفتاح<input id="gk" type="password" dir="ltr" autocomplete="off"></label><p class="hint">🔒 المفتاح يبقى في هذا الجهاز فقط<br>🚫 لا ترسله لأحد<br>💳 لا تربط حساب دفع حتى يبقى مجانياً<br>📄 في النسخة المجانية قد تستخدم Google الملفات لتحسين خدماتها<br>🗑 لمسح المفتاح اترك الخانة فارغة واضغط حفظ</p>',()=>{const v=document.getElementById('gk').value.replace(/[^A-Za-z0-9._-]/g,'');setKey(v);setTimeout(()=>msg(v?'تم حفظ المفتاح، اضغط استيراد':'تم مسح المفتاح'),0)});
  document.getElementById('gk').value=getKey();
 }
 
