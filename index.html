@@ -169,12 +169,12 @@ document.getElementById('eye').onclick=function(){var h=i.type==='password';i.ty
 <div id="ios-note" style="background:#3a2a10;color:#ffd9a0;border:1px solid #d9782a;border-radius:10px;padding:12px;margin-bottom:10px">إذا بقيت هذه الرسالة ظاهرة فالتصميم لم يعمل: معاينة الملفات في الآيفون لا تشغّل السكربت. افتح الصفحة من رابط في Safari.</div>
 <div class="bar" id="days"></div>
 <div id="tools">
-<button class="main" data-a="add">➕ إضافة اسم</button>
-<button class="danger" data-a="del">➖ حذف اسم</button>
-<button data-a="bulk">👥 إضافة عدة أسماء</button><button class="danger" data-a="delmany">🗑 حذف عدة أسماء</button>
-<button data-a="imp" id="imp">📄 استيراد صورة أو PDF</button>
-<button data-a="gkey" id="gkey">🔑 مفتاح Gemini</button>
-<button data-a="undo">↩️ تراجع</button>
+<button class="main" data-a="add">إضافة اسم</button>
+<button class="danger" data-a="del">حذف اسم</button>
+<button data-a="bulk">إضافة عدة أسماء</button><button class="danger" data-a="delmany">حذف عدة أسماء</button>
+<button data-a="imp" id="imp">استيراد صورة أو PDF</button>
+<button data-a="gkey" id="gkey">مفتاح Gemini</button>
+<button data-a="undo">تراجع</button>
 <button data-a="theme" id="th"></button>
 <button data-a="settings">الإعدادات</button>
 <button data-a="png">حفظ كصورة</button>
@@ -464,7 +464,7 @@ function render(){
  const w=document.createElement('button');w.style.background='conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red) border-box';if(S.color[0]=='#')w.className='on';w.setAttribute('aria-label','دائرة الألوان');w.onclick=()=>{$('wheelbox').hidden=!$('wheelbox').hidden};$('colors').append(w);
  
  {const h2=$('hex2');if(h2&&document.activeElement!==h2)h2.value=S.color2||'';const h=$('hex');if(h&&document.activeElement!==h)h.value=/^#/.test(S.color)?S.color:acc()[1];if(!/^#/.test(S.color))$('dot').hidden=true}
-  document.body.classList.toggle('light',S.theme=='light');document.body.dataset.look=S.color;paint();$('th').textContent=S.theme=='light'?'🌙 وضع ليلي':'☀️ وضع نهاري';
+  document.body.classList.toggle('light',S.theme=='light');document.body.dataset.look=S.color;paint();$('th').textContent=S.theme=='light'?'وضع ليلي':'وضع نهاري';
 
  $('days').innerHTML='';DAYS.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d;if(i==S.day)b.className='on';b.onclick=()=>{S.day=i;save();render()};$('days').append(b)});if(window.penBtn)$('days').append(window.penBtn);
  $('list').innerHTML='';rows().forEach((p,i)=>{const b=document.createElement('button');b.className='row';[['n',i+1],['nm',p.name],['tk',p.t.toLocaleString('en')]].forEach(([c,v])=>{const e=document.createElement('span');e.className=c;e.textContent=v;b.append(e)});b.title='تعديل '+p.name+' ('+p.t+' تذكرة)';b.onclick=()=>edit(p);$('list').append(b)});filter();
@@ -1309,7 +1309,7 @@ function keyBox(){
   ['اضغط <b>حفظ</b> وبعدها اضغط زر الاستيراد واختر الصورة أو ملف PDF',box('<div class="kg-r" dir="rtl">'+btn('حفظ',1)+btn('إلغاء')+'</div>')]
  ];
  const css='<style>.kg{list-style:none;counter-reset:k;padding:0;margin:0;font-size:14px;line-height:1.8}.kg li{counter-increment:k;position:relative;padding-inline-start:34px;margin-bottom:14px;overflow-wrap:anywhere}.kg li::before{content:counter(k);position:absolute;inset-inline-start:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--a,#d9822f);color:#fff;font-weight:700;font-size:12px;line-height:24px;text-align:center}.kg a{color:inherit;text-decoration:underline}.kg-pic{margin-top:6px;padding:10px;border-radius:10px;border:1px solid #8d97ab66;background:#8d97ab1a;font:12px/1.6 system-ui,sans-serif;text-align:left}.kg-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}.kg-f{flex:1;min-width:0;padding:4px 8px;border-radius:7px;border:1px solid #8d97ab66}.kg-b{padding:4px 12px;border-radius:7px;border:1px solid #8d97ab66;font-weight:700}.kg-hot{outline:2px solid var(--a,#d9822f);outline-offset:1px}</style>';
- modal(css+'<h3>🔑 مفتاح Gemini</h3><p class="hint">طريقة أخذ المفتاح (مجاني) بعشر خطوات<br>الرسوم توضيحية وقد يختلف شكل الموقع قليلاً</p><ol class="kg">'+steps.map(x=>'<li>'+x[0]+(x[1]||'')+'</li>').join('')+'</ol><label>المفتاح<input id="gk" type="password" dir="ltr" autocomplete="off"></label><p class="hint">🔒 المفتاح يبقى في هذا الجهاز فقط<br>🚫 لا ترسله لأحد<br>💳 لا تربط حساب دفع حتى يبقى مجانياً<br>📄 في النسخة المجانية قد تستخدم Google الملفات لتحسين خدماتها<br>🗑 لمسح المفتاح اترك الخانة فارغة واضغط حفظ</p>',()=>{const v=document.getElementById('gk').value.replace(/[^A-Za-z0-9._-]/g,'');setKey(v);setTimeout(()=>msg(v?'تم حفظ المفتاح، اضغط استيراد':'تم مسح المفتاح'),0)});
+ modal(css+'<h3>مفتاح Gemini</h3><p class="hint">طريقة أخذ المفتاح (مجاني) بعشر خطوات<br>الرسوم توضيحية وقد يختلف شكل الموقع قليلاً</p><ol class="kg">'+steps.map(x=>'<li>'+x[0]+(x[1]||'')+'</li>').join('')+'</ol><label>المفتاح<input id="gk" type="password" dir="ltr" autocomplete="off"></label><p class="hint">🔒 المفتاح يبقى في هذا الجهاز فقط<br>🚫 لا ترسله لأحد<br>💳 لا تربط حساب دفع حتى يبقى مجانياً<br>📄 في النسخة المجانية قد تستخدم Google الملفات لتحسين خدماتها<br>🗑 لمسح المفتاح اترك الخانة فارغة واضغط حفظ</p>',()=>{const v=document.getElementById('gk').value.replace(/[^A-Za-z0-9._-]/g,'');setKey(v);setTimeout(()=>msg(v?'تم حفظ المفتاح، اضغط استيراد':'تم مسح المفتاح'),0)});
  document.getElementById('gk').value=getKey();
 }
 
@@ -1760,7 +1760,7 @@ pm.innerHTML='<header class="pm-hd"><img class="pm-logo" alt=""><div><h3>الق�
 +item('data-i="adm"','M4 6h16v14H4z M4 10h16 M10 10v10 M16 10v10 M8 3v4 M16 3v4','ادمنستريتور','جدول الفريق وإحصائيات الديسكورد',3);})();
 var cur=-1,inp=d.querySelector('input');
 function show(){var q=inp.value.trim().toLowerCase(),any=false;all.forEach(function(x,i){var n=0;x.querySelectorAll('article').forEach(function(a){a.hidden=a.textContent.toLowerCase().indexOf(q)<0;if(!a.hidden)n++});x.hidden=!n||(cur>=0&&i!==cur);if(!x.hidden)any=true});none.hidden=any;chips.forEach(function(c){c.classList.toggle('on',+c.dataset.c===cur)})}
-function label(){d.querySelector('[data-r=theme]').textContent=S.theme=='light'?'🌙 وضع ليلي':'☀️ وضع نهاري'}
+function label(){d.querySelector('[data-r=theme]').textContent=S.theme=='light'?'وضع ليلي':'وضع نهاري'}
 function open(){d.classList.remove('conly');cur=-1;inp.value='';show();label();d.querySelector('img').src=S.logo||LOGO;d.hidden=false;document.body.classList.add('rules');scrollTo(0,0);d.querySelectorAll('.stats b').forEach(function(b){countUp(b,0,+(b.dataset.v||(b.dataset.v=b.textContent)))})}
 function close(){d.hidden=true;document.body.classList.remove('rules');scrollTo(0,0)}
 function theme(){act.theme();label()}
@@ -2502,5 +2502,188 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 <style>#tools [data-a=delmany]{order:4!important;grid-column:1/-1!important}</style>
 
 <style>/* أزرار مصغّرة ومرتبة */#tools#tools{gap:7px!important;padding:8px!important;border-radius:20px!important}#tools#tools button{grid-column:auto!important;min-height:42px!important;height:auto!important;margin:0!important;padding:6px 8px!important;font-size:13px!important;border-radius:14px!important}#tools#tools [data-a=imp]{order:1!important}#tools#tools [data-a=add]{order:2!important}#tools#tools [data-a=del]{order:3!important}#tools#tools [data-a=bulk]{order:4!important}#tools#tools [data-a=delmany]{order:5!important}#tools#tools [data-a=png]{order:6!important}#tools#tools [data-a=undo]{order:7!important}#tools#tools [data-a=gkey]{order:8!important}#tools#tools [data-a=theme]{order:9!important}#tools#tools [data-a=settings]{order:10!important}#tools#tools [data-a=clear]{order:11!important}#tools#tools [data-a=imp],#tools#tools [data-a=settings],#tools#tools [data-a=clear]{grid-column:1/-1!important}</style>
+<!-- ===== جدول الهيلبرز من صور (Gemini) ===== -->
+<style>
+#tools [data-a=hstats]{order:2!important;grid-column:1/-1!important;min-height:48px!important;font-weight:800!important;border-color:var(--a2,#f6ad5c)!important}
+#hsd{width:min(760px,96vw);max-height:92vh;overflow:auto;padding:14px}
+#hsd h3{display:flex;align-items:center;gap:8px}
+#hsd .hs-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#hsd .hs-bar button{flex:1 1 auto;min-height:42px}
+#hsd .hs-prog{height:6px;border-radius:9px;background:#8d97ab33;overflow:hidden;margin:8px 0;display:none}
+#hsd .hs-prog i{display:block;height:100%;width:0;background:var(--a,#d9782a);transition:width .25s}
+#hsd .hs-st{font-size:12.5px;color:#f2b766;min-height:18px;line-height:1.7}
+.light #hsd .hs-st{color:#9a5b00}
+#hsd .hs-wrap{overflow-x:auto;border:1px solid #8d97ab44;border-radius:12px;margin-top:6px}
+#hsd table{width:100%;border-collapse:collapse;font-size:12.5px}@media(max-width:520px){#hsd{padding:10px}#hsd th{font-size:11.5px;padding:7px 2px}#hsd td{padding:4px 1px}#hsd td.x{width:22px}}
+#hsd th{background:var(--a,#d9782a);color:#fff;padding:8px 6px;font-weight:800}
+#hsd td{padding:4px 5px;text-align:center;border-top:1px solid #8d97ab33}
+#hsd td[contenteditable],#hsd td span[contenteditable]{outline:none;border-radius:6px;min-width:22px}#hsd td span[contenteditable]{display:inline-block}
+#hsd td:focus,#hsd td span:focus{background:#f5b30133}
+#hsd tr.bad td{background:#ff5a5f22}
+#hsd td.x{cursor:pointer;color:#ff7377;font-weight:800;width:30px}
+#hsd .hs-empty{padding:22px;text-align:center;color:#8d97ab;font-size:13px}
+#hsd .hs-note{font-size:12px;color:#8d97ab;margin:8px 2px 0;line-height:1.8}
+#hsp{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body.hs-printing>*:not(#hsp){display:none!important}
+ body.hs-printing{background:#fff!important;color:#000!important;padding:0!important;max-width:none!important}
+ body.hs-printing #hsp{display:block!important;direction:rtl;font-family:AS,system-ui,sans-serif}
+ #hsp h1{text-align:center;font-size:22px;margin:0 0 4px}
+ #hsp .d{text-align:center;font-size:12px;color:#555;margin-bottom:10px}
+ #hsp table{width:100%;border-collapse:collapse;font-size:13px}
+ #hsp th,#hsp td{border:1px solid #333;padding:5px 6px;text-align:center}
+ #hsp th{background:#e5e7eb!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<script>
+(function(){
+ var btn=document.createElement('button');btn.dataset.a='hstats';btn.id='hsb';btn.textContent='جدول الهيلبرز من صور';
+ 
+ var SK='hs-data-v1',GK='helper-gemini-key',MODELS=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-flash-latest'];
+ var data=[];try{data=JSON.parse(localStorage.getItem(SK)||'[]')||[]}catch(e){}
+ var d=document.createElement('dialog');d.id='hsd';d.dir='rtl';document.body.appendChild(d);
+ var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;inp.hidden=true;document.body.appendChild(inp);
+ var busy=false;
+ function $(s){return d.querySelector(s)}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function save(){try{localStorage.setItem(SK,JSON.stringify(data))}catch(e){}}
+ function key(){try{return(localStorage.getItem(GK)||'').replace(/[^A-Za-z0-9._-]/g,'')}catch(e){return''}}
+ function trunc2(v){var s=String(v).trim();if(s===''||isNaN(+s))return s;var p=s.split('.'),a=p[0],b=(p[1]||'')+'00';return a+'.'+b.slice(0,2)}
+ function ok(r){var x=parseFloat(r.rating)*r.tickets;return isFinite(x)&&Math.abs(x-Math.round(x))<.01}
+ function hrs(r){return(r.h===''?'—':r.h)+' ساعة و '+(r.m===''?'—':r.m)+' دقيقة'}
+ function sortData(){data.sort(function(a,b){return String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase())})}
+
+ function draw(){
+  sortData();
+  var rows=data.map(function(r,i){
+   return '<tr class="'+(ok(r)?'':'bad')+'" data-i="'+i+'"><td>'+(i+1)+'</td><td contenteditable data-k="name">'+esc(r.name)+'</td><td contenteditable inputmode="numeric" data-k="tickets">'+esc(r.tickets)+'</td><td contenteditable inputmode="decimal" data-k="rating">'+esc(r.rating===''?'':trunc2(r.rating))+'</td><td contenteditable inputmode="numeric" data-k="flags">'+esc(r.flags)+'</td><td><span contenteditable inputmode="numeric" data-k="h">'+esc(r.h)+'</span> ساعة و <span contenteditable inputmode="numeric" data-k="m">'+esc(r.m)+'</span> دقيقة</td><td class="x" data-del="'+i+'">✕</td></tr>'});
+  $('#hsw').innerHTML=data.length?'<table><thead><tr><th>#</th><th>اسم الهيلبر</th><th>التكتات</th><th>التقييم</th><th>الفلاق</th><th>عدد الساعات</th><th></th></tr></thead><tbody>'+rows.join('')+'</tbody></table>':'<div class="hs-empty">لا توجد بيانات بعد. اضغط «إضافة صور» واختر لقطات الشاشة.</div>';
+  $('#hsc').textContent=data.length?data.length+' هيلبر':'';
+  ['hspdf','hspng','hscopy'].forEach(function(id){$('#'+id).disabled=!data.length});
+ }
+ function open(){
+  d.innerHTML='<h3>جدول الهيلبرز <small id="hsc" style="font-weight:400;font-size:12px;color:#8d97ab"></small></h3>'
+  +'<p class="hint">اختر حتى 40 لقطة شاشة دفعة واحدة من صفحة Info للهيلبرز، وسيقرأها Gemini ويجمعها في جدول واحد. الصور الجديدة تُضاف للجدول الحالي، و«جدول جديد» يمسحه.</p>'
+  +'<div class="hs-bar"><button class="main" id="hsadd">إضافة صور</button><button id="hspdf">حفظ PDF</button><button id="hspng">حفظ صورة</button><button id="hscopy">نسخ</button><button class="danger" id="hsclr">جدول جديد</button></div>'
+  +'<div class="hs-prog" id="hspr"><i></i></div><div class="hs-st" id="hsst"></div>'
+  +'<div class="hs-wrap" id="hsw"></div>'
+  +'<p class="hs-note">اضغط أي خانة لتعديلها. الصف الأحمر: التقييم × التكتات لا يعطي عددًا صحيحًا، فغالبًا هناك رقم مقروء خطأ. التقييم مقطوع إلى خانتين (4.7451 ← 4.74) وليس مقرّبًا. يُحسب عدد الساعات من «Last week time» ويُحوَّل اليوم إلى 24 ساعة.</p>'
+  +'<div class="bar" style="margin-top:10px"><button type="button" id="hsno">إغلاق</button></div>';
+  $('#hsno').onclick=function(){d.close()};
+  $('#hsadd').onclick=function(){if(busy)return;if(!key()){d.close();var g=document.getElementById('gkey');if(g)g.click();return}inp.click()};
+  $('#hsclr').onclick=function(){var b=this;if(!b._s){b._s=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(function(){b._s=0;b.textContent='جدول جديد'},3000);return}data=[];save();draw();b._s=0;b.textContent='جدول جديد'};
+  $('#hspdf').onclick=toPDF;$('#hspng').onclick=toPNG;$('#hscopy').onclick=toCopy;
+  $('#hsw').addEventListener('click',function(e){var x=e.target.closest('[data-del]');if(!x)return;data.splice(+x.dataset.del,1);save();draw()});
+  $('#hsw').addEventListener('focusout',function(e){
+   var el=e.target.closest('[data-k]');if(!el)return;var tr=el.closest('tr'),r=data[+tr.dataset.i];if(!r)return;
+   var k=el.dataset.k,v=el.textContent.trim();
+   r[k]=(k==='name'||k==='rating')?v:(v===''?'':(isNaN(+v)?r[k]:+v));save();draw()});
+  draw();d.showModal();
+ }
+ btn.onclick=open;window.openHelpersTable=open;
+ (function(){var pm=document.getElementById('pm');if(!pm)return;
+  var it=document.createElement('button');it.type='button';it.className='pm-it';it.dataset.i='hs';it.style.setProperty('--n','4');
+  it.innerHTML='<span class="pm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M4 10h16 M4 14.500h16 M9.500 5v14"/></svg></span><span class="pm-tx"><b>جدول الهيلبرز</b><small>حوّل لقطات الشاشة إلى جدول PDF</small></span><span class="pm-go">‹</span>';
+  pm.appendChild(it);
+  pm.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button.pm-it[data-i=hs]');if(!t)return;e.stopImmediatePropagation();pm.close();open()},true);
+ })();
+
+ /* ===== قراءة الصور بـ Gemini ===== */
+ var PROMPT='This is a screenshot of a game admin panel (Info tab) for ONE player. Read the values EXACTLY as printed and return JSON only:\n{"nickname":"full text after \'Player nickname:\' e.g. \'Helper Bobad\'","flagged":int,"weekly_rating":"text exactly as shown after \'Weekly average rating:\' before the parentheses, e.g. \'4.73753\'","weekly_count":int (the number inside the parentheses after the weekly rating),"last_week_time":"text exactly as shown after \'Last week time:\' e.g. \'1.13:53:23\' or \'20:05:16\'"}\nUse ONLY the Weekly line (not Monthly or Total) and the "Last week time" line (not "Last week average time"). If a value is not visible use null.';
+ function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var m=1800,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.9).split(',')[1])};im.onerror=function(){rej(new Error('تعذر فتح الصورة'))};im.src=u})}
+ async function ask(b64){
+  var k=key();if(!k)throw new Error('المفتاح غير موجود');
+  var body=JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:b64}},{text:PROMPT}]}],generationConfig:{responseMimeType:'application/json',temperature:0,thinkingConfig:{thinkingLevel:'low'}}}),last;
+  for(var mi=0;mi<MODELS.length;mi++){
+   for(var n=1;n<=3;n++){
+    var r,t;
+    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODELS[mi]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:body,signal:AbortSignal.timeout?AbortSignal.timeout(75000):undefined});t=await r.text()}
+    catch(e){last=new Error(navigator.onLine===false?'لا يوجد اتصال بالإنترنت':'تعذر الاتصال بـ Gemini');if(n<3){await new Promise(function(o){setTimeout(o,n*2000)});continue}break}
+    if(r.ok){try{var j=JSON.parse(t),out=((j.candidates&&j.candidates[0]&&j.candidates[0].content.parts)||[]).filter(function(p){return!p.thought}).map(function(p){return p.text||''}).join('');return JSON.parse(out.replace(/^\s*```(?:json)?|```\s*$/g,''))}catch(e){last=new Error('رد غير مفهوم من Gemini');break}}
+    if(r.status===400&&/thinking/i.test(t)&&body.indexOf('thinkingConfig')>-1){body=body.replace(',"thinkingConfig":{"thinkingLevel":"low"}','');n--;continue}
+    if(r.status===401||r.status===403||/API.?key/i.test(t))throw new Error('المفتاح غير صحيح أو غير مفعّل');
+    if(r.status===429){last=new Error('وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب');if(n<3){await new Promise(function(o){setTimeout(o,4000*n)});continue}break}
+    last=new Error('خطأ '+r.status);break;
+   }
+  }
+  throw last||new Error('فشلت القراءة');
+ }
+ function fromAI(o){
+  if(Array.isArray(o))o=o[0];if(!o)return null;
+  var m=/^(\S+)\s+(\S+)/.exec(String(o.nickname||'').trim());if(!m)return null;
+  if(!/^helper$/i.test(m[1]))return{skip:String(o.nickname)};
+  var name=m[2].charAt(0).toUpperCase()+m[2].slice(1);
+  var lw=/^(?:(\d+)\.)?(\d{1,2}):(\d{2}):(\d{2})/.exec(String(o.last_week_time||'').trim());
+  var rt=o.weekly_rating==null?'':String(o.weekly_rating).replace(/[^\d.]/g,'');
+  return{name:name,flags:o.flagged==null?'':+o.flagged,rating:rt,tickets:o.weekly_count==null?'':+o.weekly_count,h:lw?(lw[1]?+lw[1]:0)*24+ +lw[2]:'',m:lw?+lw[3]:''};
+ }
+ inp.onchange=async function(){
+  var all=[].slice.call(inp.files);inp.value='';if(!all.length||busy)return;
+  var MAX=40,files=all.slice(0,MAX);
+  busy=true;var pr=$('#hspr'),bar=pr.firstChild,st=$('#hsst'),notes=[],added=0,done=0,next=0,stop=false;
+  if(all.length>MAX)notes.push('تمت قراءة أول '+MAX+' صورة فقط من '+all.length+'، أضف الباقي في دفعة ثانية');
+  pr.style.display='block';bar.style.width='0';st.textContent='جاري قراءة '+files.length+' صورة…';
+  async function work(){
+   while(!stop){
+    var i=next++;if(i>=files.length)return;
+    try{
+     var r=fromAI(await ask(await shrink(files[i])));
+     if(!r)notes.push('صورة '+(i+1)+': لم أجد اسم اللاعب');
+     else if(r.skip)notes.push('تم تجاهل «'+r.skip+'» (ليس Helper)');
+     else{
+      if(r.tickets===''||r.rating===''||r.flags===''||r.h==='')notes.push(r.name+': بعض القيم ناقصة');
+      var ix=data.findIndex(function(x){return String(x.name).toLowerCase()===r.name.toLowerCase()});
+      if(ix>=0)data[ix]=r;else data.push(r);added++;save();draw();
+     }
+    }catch(e){notes.push('صورة '+(i+1)+': '+e.message);if(/المفتاح/.test(e.message))stop=true}
+    done++;bar.style.width=Math.round(done/files.length*100)+'%';st.textContent='تمت قراءة '+done+' من '+files.length+'…';
+   }
+  }
+  await Promise.all([work(),work(),work()]);
+  busy=false;pr.style.display='none';
+  var bad=data.filter(function(x){return!ok(x)}).length;
+  st.textContent='تمت قراءة '+added+' هيلبر.'+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
+ };
+
+ /* ===== التصدير ===== */
+ function stamp(){try{return new Date().toLocaleDateString('ar-IQ',{year:'numeric',month:'long',day:'numeric'})}catch(e){return''}}
+ function toPDF(){
+  var p=document.createElement('div');p.id='hsp';
+  p.innerHTML='<h1>إحصائيات الهيلبرز</h1><div class="d">'+esc(stamp())+'</div><table><thead><tr><th>#</th><th>اسم الهيلبر</th><th>التكتات</th><th>التقييم</th><th>الفلاق</th><th>عدد الساعات</th></tr></thead><tbody>'+data.map(function(r,i){return'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.tickets)+'</td><td>'+esc(r.rating===''?'':trunc2(r.rating))+'</td><td>'+esc(r.flags)+'</td><td>'+esc(hrs(r))+'</td></tr>'}).join('')+'</tbody></table>';
+  document.body.appendChild(p);document.body.classList.add('hs-printing');
+  var done=function(){document.body.classList.remove('hs-printing');p.remove();window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);
+  setTimeout(function(){window.print();setTimeout(function(){if(document.body.classList.contains('hs-printing')&&!matchMedia('print').matches)done()},1500)},80);
+ }
+ function toPNG(){
+  var light=document.body.classList.contains('light'),A=(getComputedStyle(document.body).getPropertyValue('--a')||'').trim()||'#d9782a';
+  var bg=light?'#ffffff':'#0c111c',fg=light?'#1b2233':'#e8ebf2',line=light?'#cdd3e0':'#2b3550';
+  var W=1200,pad=40,top=150,rh=60,H=top+rh*(data.length+1)+pad+20,s=2,c=document.createElement('canvas');c.width=W*s;c.height=H*s;var g=c.getContext('2d');g.scale(s,s);
+  g.fillStyle=bg;g.fillRect(0,0,W,H);g.direction='rtl';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle=A;g.font='900 44px AS,system-ui,sans-serif';g.fillText('إحصائيات الهيلبرز',W/2,60);
+  g.fillStyle=light?'#5b657d':'#8d97ab';g.font='600 22px AS,system-ui,sans-serif';g.fillText(stamp()+' • '+data.length+' هيلبر',W/2,104);
+  var cols=[70,260,150,150,130,320],tw=cols.reduce(function(a,b){return a+b},0),x0=(W-tw)/2,hd=['#','اسم الهيلبر','التكتات','التقييم','الفلاق','عدد الساعات'];
+  function rowDraw(y,vals,head,bad,odd){
+   g.fillStyle=head?A:bad?(light?'#ffe1e3':'#4a2229'):odd?(light?'#f3f5fa':'#121a2b'):bg;g.fillRect(x0,y,tw,rh);
+   var x=x0+tw;vals.forEach(function(v,i){x-=cols[i];g.fillStyle=head?'#fff':fg;g.font=(head?'800':'700')+' 26px AS,system-ui,sans-serif';g.fillText(String(v),x+cols[i]/2,y+rh/2+1);});
+   g.strokeStyle=line;g.lineWidth=1;g.strokeRect(x0,y,tw,rh);
+  }
+  rowDraw(top,hd,true);
+  data.forEach(function(r,i){rowDraw(top+rh*(i+1),[i+1,r.name,r.tickets,r.rating===''?'':trunc2(r.rating),r.flags,hrs(r)],false,!ok(r),i%2)});
+  c.toBlob(function(b){
+   var f=new File([b],'helpers-stats.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){})}
+   else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='helpers-stats.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+  },'image/png');
+ }
+ function toCopy(){
+  var t=['اسم الهيلبر\tالتكتات\tالتقييم\tالفلاق\tعدد الساعات'].concat(data.map(function(r){return[r.name,r.tickets,r.rating===''?'':trunc2(r.rating),r.flags,hrs(r)].join('\t')})).join('\n');
+  var done=function(){var s=$('#hsst');s.textContent='تم النسخ'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){$('#hsst').textContent='تعذر النسخ'});else $('#hsst').textContent='المتصفح لا يدعم النسخ';
+ }
+})();
+</script>
+
 </body>
 </html>
