@@ -173,7 +173,7 @@ document.getElementById('eye').onclick=function(){var h=i.type==='password';i.ty
 <button class="danger" data-a="del">➖ حذف اسم</button>
 <button data-a="bulk">👥 إضافة عدة أسماء</button>
 <button data-a="imp" id="imp">📄 استيراد صورة أو PDF</button>
-
+<button data-a="gkey" id="gkey">🔑 مفتاح Gemini</button>
 <button data-a="undo">↩️ تراجع</button>
 <button data-a="theme" id="th"></button>
 <button data-a="settings">الإعدادات</button>
@@ -1281,6 +1281,7 @@ function keyBox(){
 const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='image/*,application/pdf,.pdf';input.hidden=true;document.body.append(input);
 const btn=document.getElementById('imp');
 let reader=null;
+document.getElementById('gkey').onclick=keyBox;
 const ready=window.claude?.use?window.claude.use('sample').then(r=>reader=r,()=>null):Promise.resolve(null);
 btn.onclick=()=>{if(!getKey()&&!window.claude?.use)return keyBox();input.click()};
 const WHY={gem_key:'المفتاح غير صحيح أو غير مفعّل',gem_limit:'وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب',gem_net:'تعذر الاتصال بـ Gemini. تحقق من الإنترنت، وبعض الاستضافات تمنع الاتصال الخارجي',too_big:'الملف أكبر من 14 ميغا، صغّره أو قسّمه',rate_limited:'وصلت للحد المجاني مؤقتاً، جرّب بعد بضع ساعات',not_granted:'لم تسمح للصفحة بالقراءة، أعد فتحها واضغط سماح',sampling_disabled:'القراءة غير متاحة لهذا الحساب',session_expired:'انتهت الجلسة، سجل الدخول من جديد',images_unavailable:'قراءة الصور غير متاحة هنا، استعمل مفتاح Gemini',image_rejected:'الصورة غير مقبولة، جرّب لقطة شاشة أو صورة JPG',invalid_json:'لم يكتمل الرد، جرّب صورة أوضح'};
