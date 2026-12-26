@@ -516,7 +516,7 @@ function pickQuality(w){RESW=w===true;RESCB=typeof w==='function'?w:null;let m=d
 function report(now){const two=n=>String(n).padStart(2,'0'),h=now.getHours();
  const top=S.data[S.day].filter(p=>p.t>0).sort((a,b)=>b.t-a.t).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+p.t+' تذكرة');
  const mins=p=>p.d*1440+p.h*60+p.m;
- const hours=S.data[S.day].filter(p=>mins(p)>0).sort((a,b)=>mins(b)-mins(a)).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+Math.floor(mins(p)/60)+' ساعة'+(mins(p)%60?' و '+mins(p)%60+' دقيقة':''));
+ const hours=S.data[S.day].filter(p=>mins(p)>0).sort((a,b)=>mins(b)-mins(a)).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+Math.floor(mins(p)/60)+' ساعة');
  const rated=S.data[S.day].filter(p=>p.t>=50&&p.r!=null).sort((a,b)=>b.r-a.r||b.t-a.t).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+p.r.toFixed(2)+' ('+p.t+' تذكرة)');
  return ['# إحصائيات||  <:OneState:1501316193896890582> ','',
  'إليكم إحصائيات اليوم التي تعكس جهودكم ومستوى إنجازكم خلال فترة العمل، ونقدر كل ما تقدمونه من وقت واهتمام في سبيل تقديم أفضل تجربة دعم للاعبين.','',
@@ -2741,7 +2741,7 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
    how='';
    var all=[].slice.call(inp.files);inp.value='';if(!all.length||busy)return;
    busy=true;var pr=$('#hspr'),bar=pr.firstChild,st=$('#hsst'),notes=[],added=0,done=0,files=[],pool=[],sent=0,t0=Date.now();
-   var running=0,queue=[],votes={},failed=[];
+   var running=0,queue=[],votes={},failed=[],read={},lost=0;
    function send(start){return new Promise(function(res){queue.push(function(){running++;batch(start).finally(function(){running--;next();res()})});next()})}
    function next(){while(running<3&&queue.length)queue.shift()()}
    function add(f){files.push(f);if(files.length-sent>=10){pool.push(send(sent));sent+=10}}
@@ -2761,9 +2761,10 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
   }
   function take(o,i){
    var r=fromAI(o);
-   if(!r){if(!files[i].video)notes.push('صورة '+(i+1)+': لم أجد اسم اللاعب')}
+   if(!r){lost++;if(!files[i].video)notes.push('صورة '+(i+1)+': لم أجد اسم اللاعب')}
    else if(r.skip)notes.push('تم تجاهل «'+r.skip+'» (ليس Helper)');
    else{
+    read[r.name.toLowerCase()]=1;
     if(r.tickets===''||r.rating===''||r.flags===''||r.h==='')notes.push(r.name+': بعض القيم ناقصة');
     var ix=data.findIndex(function(x){return String(x.name).toLowerCase()===r.name.toLowerCase()});
     if(ix<0){data.push(r);ix=data.length-1;added++}else if(!files[i].video){data[ix]=r;added++}
@@ -2782,16 +2783,17 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
     var found=group.map(function(_,k){return out.find(function(o){return o&&+o.image===k+1})});
     /* الصورة التي سقطت من الرد تُقرأ لوحدها */
     await Promise.all(found.map(async function(o,k){
-     try{take(o||[].concat(await ask([imgs[k]]))[0],start+k)}catch(e){notes.push('صورة '+(start+k+1)+': '+e.message)}
+     try{take(o||[].concat(await ask([imgs[k]]))[0],start+k)}catch(e){lost++;notes.push('صورة '+(start+k+1)+': '+e.message)}
     }));
-   }catch(e){if(!again){failed.push(start);return}notes.push('الصور '+(start+1)+'–'+(start+group.length)+': '+e.message)}
+   }catch(e){if(!again){failed.push(start);return}lost+=group.length;notes.push('الصور '+(start+1)+'–'+(start+group.length)+': '+e.message)}
    save();draw();done+=group.length;bar.style.width=Math.round(done/files.length*100)+'%';st.textContent='تمت قراءة '+done+' من '+files.length+'…';
   }
   if(files.length>sent)pool.push(send(sent));await Promise.all(pool);
   for(var fi=0;fi<failed.length;fi++){st.textContent='إعادة محاولة الدفعة '+(fi+1)+' من '+failed.length+'…';await new Promise(function(o){setTimeout(o,5000)});await batch(failed[fi],true)}
   busy=false;pr.style.display='none';
   var bad=data.filter(function(x){return!ok(x)}).length;
-  st.textContent='تمت قراءة '+added+' هيلبر خلال '+((Date.now()-t0)/1000).toFixed(1)+' ثانية.'+(how?' ('+how+')':'')+missing()+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
+  var pages=Object.keys(read).length;
+  st.textContent='تمت قراءة '+pages+' صفحة'+(pages===data.length?' = ':'، و')+'الأسماء الموجودة بالجدول '+data.length+'. '+(lost?'تنبيه: '+lost+' صفحة لم تُقرأ.':'كل الصفحات موجودة.')+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
  };
 
  /* ===== التصدير ===== */
