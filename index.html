@@ -2604,7 +2604,7 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 
  /* ===== قراءة الصور بـ Gemini ===== */
  var PROMPT='This is a screenshot of a game admin panel (Info tab) for ONE player. Read the values EXACTLY as printed and return JSON only:\n{"nickname":"full text after \'Player nickname:\' e.g. \'Helper Bobad\'","flagged":int,"weekly_rating":"text exactly as shown after \'Weekly average rating:\' before the parentheses, e.g. \'4.73753\'","weekly_count":int (the number inside the parentheses after the weekly rating),"last_week_time":"text exactly as shown after \'Last week time:\' e.g. \'1.13:53:23\' or \'20:05:16\'"}\nUse ONLY the Weekly line (not Monthly or Total) and the "Last week time" line (not "Last week average time"). If a value is not visible use null.';
- function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=function(){rej(new Error('تعذر فتح الصورة'))};im.src=u})}
+ function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var m=1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=function(){rej(new Error('تعذر فتح الصورة'))};im.src=u})}
  async function ask(imgs){
   var k=key();if(!k)throw new Error('المفتاح غير موجود');
   var body=JSON.stringify({contents:[{parts:imgs.reduce(function(p,b,i){p.push({text:'Image '+(i+1)+':'},{inline_data:{mime_type:'image/jpeg',data:b}});return p},[]).concat({text:PROMPT+'\n\nThere are '+imgs.length+' screenshots above, each of one player. Never mix values between images. Return a JSON ARRAY with one such object per image, each with an extra field "image" (its number).'})}],generationConfig:{responseMimeType:'application/json',temperature:0,thinkingConfig:{thinkingLevel:'minimal'}}}),last;
@@ -2616,7 +2616,7 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
     if(r.ok){try{var j=JSON.parse(t),out=((j.candidates&&j.candidates[0]&&j.candidates[0].content.parts)||[]).filter(function(p){return!p.thought}).map(function(p){return p.text||''}).join('');return JSON.parse(out.replace(/^\s*```(?:json)?|```\s*$/g,''))}catch(e){last=new Error('رد غير مفهوم من Gemini');break}}
     if(r.status===400&&/thinking/i.test(t)&&body.indexOf('thinkingConfig')>-1){body=body.replace(',"thinkingConfig":{"thinkingLevel":"minimal"}','');n--;continue}
     if(r.status===401||r.status===403||/API.?key/i.test(t))throw new Error('المفتاح غير صحيح أو غير مفعّل');
-    if(r.status===429){last=new Error('وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب');if(n<5){await new Promise(function(o){setTimeout(o,(2500+Math.random()*2000)*n)});continue}break}
+    if(r.status===429){last=new Error('وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب');if(n<5){await new Promise(function(o){setTimeout(o,(8000+Math.random()*3000)*n)});continue}break}
     last=new Error('خطأ '+r.status);break;
    }
   }
@@ -2638,42 +2638,29 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
    try{
     await wait('loadeddata',function(){v.src=u;v.load()});
     if(!isFinite(v.duration))throw new Error('تعذر معرفة مدة الفيديو');
-    var k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*k),H=Math.round(v.videoHeight*k),m=document.createElement('canvas');
-    m.width=180;m.height=Math.round(180*H/W);
-    var mg=m.getContext('2d',{willReadFrequently:true}),prev=null,last=null,count=0,jobs=[],spare=[];
-    function differ(a,b){if(!a||!b)return true;var n=0,top=Math.floor(a.length*.06/4)*4;for(var i=top;i<a.length;i+=4)if(Math.abs(a[i+1]-b[i+1])>40)n++;return n>a.length/4*.002}
-    function shot(){var c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(v,0,0,W,H);return new Promise(function(o){c.toBlob(o,'image/jpeg',.85)})}
-    function look(){
-     if(count>=80)return;
+    /* كل نصف ثانية لقطة، ولا يُحذف إلا المكرر تماماً */
+    var k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas'),m=document.createElement('canvas');
+    c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);m.width=360;m.height=Math.round(360*c.height/c.width);
+    var g=c.getContext('2d'),mg=m.getContext('2d',{willReadFrequently:true}),last=null,count=0;
+    function differ(a,b){if(!b)return true;var n=0,top=Math.floor(a.length*.06/4)*4;for(var i=top;i<a.length;i+=4)if(Math.abs(a[i+1]-b[i+1])>30&&++n>25)return true;return false}
+    for(var at=.05;at<v.duration&&count<300;at+=.5){
+     await wait('seeked',function(){v.currentTime=at});
      mg.drawImage(v,0,0,m.width,m.height);
-     var px=mg.getImageData(0,0,m.width,m.height).data,still=prev&&!differ(px,prev);prev=px;
-     if(still){if(differ(px,last)){last=px;count++;jobs.push(shot().then(emit))}}
-     else if(spare.length<80&&differ(px,spare.px)){spare.px=px;spare.push(shot())}
+     var px=mg.getImageData(0,0,m.width,m.height).data;if(!differ(px,last))continue;last=px;count++;
+     g.drawImage(v,0,0,c.width,c.height);
+     emit(await new Promise(function(o){c.toBlob(o,'image/jpeg',.88)}));
+     $('#hsst').textContent='جاري فحص الفيديو… '+Math.round(at/v.duration*100)+'%';
     }
-    /* تشغيل سريع بدل القفز بين اللحظات */
-    if(v.requestVideoFrameCallback){
-     v.style.cssText='position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none';d.appendChild(v);
-     try{v.playbackRate=8;await v.play();
-      await new Promise(function(res){var idle;function end(){clearTimeout(idle);res()}function arm(){clearTimeout(idle);idle=setTimeout(end,2500)}
-       v.onended=end;arm();var at=0;v.requestVideoFrameCallback(function f(_,info){
-        /* إذا قفز الهاتف فوق جزء من الفيديو نرجع ونبطئ حتى لا تضيع صفحة */
-        if(info.mediaTime-at>.5&&v.playbackRate>2){v.playbackRate=Math.max(2,v.playbackRate*.7);v.currentTime=at;prev=null}else{at=info.mediaTime;look()}
-        arm();if(!v.ended&&count<80)v.requestVideoFrameCallback(f);else end()})});
-     }catch(e){}
-     v.pause();v.onended=null;
-    }
-    /* احتياط إذا لم يعمل التشغيل السريع */
-    if(!count||(v.currentTime<v.duration-1&&count<80)){
-     for(var at=v.currentTime||.05;at<v.duration&&count<80;at+=.4){await wait('seeked',function(){v.currentTime=at});look()}
-    }
-    await Promise.all(jobs);
-    if(!count)(await Promise.all(spare)).forEach(emit);
+    if(at<v.duration)throw new Error('الفيديو طويل جداً، قُرئ أول جزء منه فقط');
    }finally{v.remove();v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}
   }
   inp.onchange=async function(){
    var all=[].slice.call(inp.files);inp.value='';if(!all.length||busy)return;
    busy=true;var pr=$('#hspr'),bar=pr.firstChild,st=$('#hsst'),notes=[],added=0,done=0,files=[],pool=[],sent=0,t0=Date.now();
-   function add(f){files.push(f);if(files.length-sent>=10){pool.push(batch(sent));sent+=10}}
+   var running=0,queue=[],votes={};
+   function send(start){return new Promise(function(res){queue.push(function(){running++;batch(start).finally(function(){running--;next();res()})});next()})}
+   function next(){while(running<4&&queue.length)queue.shift()()}
+   function add(f){files.push(f);if(files.length-sent>=10){pool.push(send(sent));sent+=10}}
    pr.style.display='block';bar.style.width='0';
    var imgs=all.filter(function(f){return!/^video\//.test(f.type)}),vids=all.filter(function(f){return/^video\//.test(f.type)});
    if(imgs.length>40)notes.push('تمت قراءة أول 40 صورة فقط من '+imgs.length+'، أضف الباقي في دفعة ثانية');
@@ -2683,6 +2670,11 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
     try{await frames(vids[q],function(f){f.video=true;add(f)})}catch(e){notes.push(e.message)}
    }
    st.textContent='جاري قراءة '+files.length+' صورة…';
+  function missing(){
+   var have=data.map(function(z){return String(z.name).toLowerCase()});
+   var left=S.data[S.day].map(function(p){return p.name}).filter(function(n){return have.indexOf(n.toLowerCase())<0});
+   return left.length?' لم يُقرأ ('+left.length+'): '+left.join('، ')+'.':' كل الأسماء مقروءة.';
+  }
   function take(o,i){
    var r=fromAI(o);
    if(!r){if(!files[i].video)notes.push('صورة '+(i+1)+': لم أجد اسم اللاعب')}
@@ -2690,8 +2682,13 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
    else{
     if(r.tickets===''||r.rating===''||r.flags===''||r.h==='')notes.push(r.name+': بعض القيم ناقصة');
     var ix=data.findIndex(function(x){return String(x.name).toLowerCase()===r.name.toLowerCase()});
-    var full=function(z){return z.tickets!==''&&z.rating!==''&&z.flags!==''&&z.h!==''};
-    if(ix<0){data.push(r);added++}else if(!files[i].video){data[ix]=r;added++}else if(full(r)||!full(data[ix]))data[ix]=r;
+    if(ix<0){data.push(r);ix=data.length-1;added++}else if(!files[i].video){data[ix]=r;added++}
+    if(files[i].video){
+     var id=r.name.toLowerCase(),list=votes[id]||(votes[id]=[]);
+     list.push(r);
+     var full=function(z){return z.tickets!==''&&z.rating!==''&&z.flags!==''&&z.h!==''},score=function(z){var key=JSON.stringify(z);return list.filter(function(y){return JSON.stringify(y)===key}).length+(full(z)?1000:0)+(ok(z)?500:0)};
+     data[ix]=list.reduce(function(best,z){return score(z)>score(best)?z:best});
+    }
    }
   }
   async function batch(start){
@@ -2706,10 +2703,10 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
    }catch(e){notes.push('الصور '+(start+1)+'–'+(start+group.length)+': '+e.message)}
    save();draw();done+=group.length;bar.style.width=Math.round(done/files.length*100)+'%';st.textContent='تمت قراءة '+done+' من '+files.length+'…';
   }
-  if(files.length>sent)pool.push(batch(sent));await Promise.all(pool);
+  if(files.length>sent)pool.push(send(sent));await Promise.all(pool);
   busy=false;pr.style.display='none';
   var bad=data.filter(function(x){return!ok(x)}).length;
-  st.textContent='تمت قراءة '+added+' هيلبر خلال '+((Date.now()-t0)/1000).toFixed(1)+' ثانية.'+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
+  st.textContent='تمت قراءة '+added+' هيلبر خلال '+((Date.now()-t0)/1000).toFixed(1)+' ثانية.'+missing()+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
  };
 
  /* ===== التصدير ===== */
