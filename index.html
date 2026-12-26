@@ -172,7 +172,7 @@ document.getElementById('eye').onclick=function(){var h=i.type==='password';i.ty
 <button class="main" data-a="add">إضافة اسم</button>
 <button class="danger" data-a="del">حذف اسم</button>
 <button data-a="bulk">إضافة عدة أسماء</button><button class="danger" data-a="delmany">حذف عدة أسماء</button>
-<button data-a="imp" id="imp">استيراد صورة أو PDF</button>
+<button data-a="imp" id="imp">استيراد صور أو فيديو أو PDF</button>
 <button data-a="gkey" id="gkey">مفتاح Gemini</button>
 <button data-a="undo">تراجع</button>
 <button data-a="theme" id="th"></button>
@@ -1313,15 +1313,46 @@ function keyBox(){
  document.getElementById('gk').value=getKey();
 }
 
-const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='image/*,application/pdf,.pdf';input.hidden=true;document.body.append(input);
+const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='image/*,video/*,application/pdf,.pdf';input.hidden=true;document.body.append(input);
 const btn=document.getElementById('imp');
 let reader=null;
 document.getElementById('gkey').onclick=keyBox;
 const ready=window.claude?.use?window.claude.use('sample').then(r=>reader=r,()=>null):Promise.resolve(null);
 btn.onclick=()=>{if(!getKey()&&!window.claude?.use)return keyBox();input.click()};
 const WHY={gem_key:'المفتاح غير صحيح أو غير مفعّل',gem_limit:'وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب',gem_net:'تعذر الاتصال بـ Gemini. تحقق من الإنترنت، وبعض الاستضافات تمنع الاتصال الخارجي',too_big:'الملف أكبر من 14 ميغا، صغّره أو قسّمه',rate_limited:'وصلت للحد المجاني مؤقتاً، جرّب بعد بضع ساعات',not_granted:'لم تسمح للصفحة بالقراءة، أعد فتحها واضغط سماح',sampling_disabled:'القراءة غير متاحة لهذا الحساب',session_expired:'انتهت الجلسة، سجل الدخول من جديد',images_unavailable:'قراءة الصور غير متاحة هنا، استعمل مفتاح Gemini',image_rejected:'الصورة غير مقبولة، جرّب لقطة شاشة أو صورة JPG',invalid_json:'لم يكتمل الرد، جرّب صورة أوضح'};
+/* لقطة لوحة الأدمن: عرضية ومربع Info فيها أبيض */
+function isPanel(f){return new Promise(res=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const W=i.width,H=i.height;let ok=false;if(W>H*1.7){const c=document.createElement('canvas');c.width=120;c.height=90;const g=c.getContext('2d');g.drawImage(i,W*.49,H*.3,W*.45,H*.7,0,0,120,90);const d=g.getImageData(0,0,120,90).data;let s=0;for(let k=1;k<d.length;k+=4)s+=d[k];ok=s/(d.length/4)>180}URL.revokeObjectURL(u);res(ok)};i.onerror=()=>{URL.revokeObjectURL(u);res(false)};i.src=u})}
+function applyMedia(res,day){
+ if(!res.rows.length){msg('لم أجد بيانات في الملف');return}
+ const added=[],num=v=>Math.max(0,Math.round(+v||0));
+ res.rows.forEach(p=>{const name=String(p.name).slice(0,24);
+  let q=S.data[day].find(o=>key(o.name)===key(name));
+  if(!q){
+   if(!S.data[0].some(o=>key(o.name)===key(name))){S.extra=[...(S.extra||[]),name];S.gone=(S.gone||[]).filter(g=>g!==key(name));S.data.forEach(D=>D.push(blank(key(name),name)));added.push(name)}
+   q=S.data[day].find(o=>key(o.name)===key(name));
+  }
+  if(p.tickets!=='')q.t=num(p.tickets);
+  if(p.flags!=='')q.f=num(p.flags);
+  if(p.h!==''){const h=num(p.h);q.d=Math.floor(h/24);q.h=h%24;q.m=num(p.m)}
+  if(q.t===0)q.r=null;else if(p.rating!=='')q.r=Math.min(5,Math.max(0,Math.floor(+p.rating*100+1e-6)/100));
+ });
+ save(true);render();
+ msg('تم تطبيق '+res.rows.length+' هيلبر على إحصائيات '+DAYS[day]+(res.lost?' — تنبيه: '+res.lost+' صفحة لم تُقرأ':'')+(added.length?' — أسماء جديدة: '+added.join('، '):'')+' — يمكنك التراجع');
+}
 input.onchange=async()=>{
- const all=[...input.files],files=all.filter(f=>/^image\//.test(f.type)||f.type==='application/pdf'||/\.pdf$/i.test(f.name));input.value='';if(!all.length)return;if(!files.length){msg('اختر صورة أو ملف PDF');return}
+ const all=[...input.files];input.value='';if(!all.length)return;
+  /* الفيديو ولقطات لوحة الأدمن تُقرأ وتُطبّق على الإحصائيات مباشرة */
+  const media=[],files=[];
+  for(const f of all){
+   if(/^video\//.test(f.type)||(/^image\//.test(f.type)&&await isPanel(f)))media.push(f);
+   else if(/^image\//.test(f.type)||f.type==='application/pdf'||/\.pdf$/i.test(f.name))files.push(f);
+  }
+  if(media.length){
+   if(!getKey())return keyBox();
+   const day=S.day,res=await window.readHelperMedia(media);
+   if(res)applyMedia(res,day);
+  }
+  if(!files.length){if(!media.length)msg('اختر صورة أو فيديو أو ملف PDF');return}
  btn.disabled=true;say('يرجى الانتظار، جاري القراءة…');
  try{
   await ready;
@@ -2737,9 +2768,14 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
     if(!count)(await Promise.all(other)).forEach(emit);
    }finally{v.remove();v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}
   }
-  inp.onchange=async function(){
+  var lastRun=null;
+  window.readHelperMedia=async function(list){
+   if(busy)return null;open();lastRun=null;await run(list);if(!lastRun)return null;d.close();return lastRun;
+  };
+  inp.onchange=function(){var all=[].slice.call(inp.files);inp.value='';run(all)};
+  async function run(all){
    how='';
-   var all=[].slice.call(inp.files);inp.value='';if(!all.length||busy)return;
+   if(!all.length||busy)return;
    busy=true;var pr=$('#hspr'),bar=pr.firstChild,st=$('#hsst'),notes=[],added=0,done=0,files=[],pool=[],sent=0,t0=Date.now();
    var running=0,queue=[],votes={},failed=[],read={},lost=0;
    function send(start){return new Promise(function(res){queue.push(function(){running++;batch(start).finally(function(){running--;next();res()})});next()})}
@@ -2793,6 +2829,7 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
   busy=false;pr.style.display='none';
   var bad=data.filter(function(x){return!ok(x)}).length;
   var pages=Object.keys(read).length;
+  lastRun={rows:data.filter(function(z){return read[String(z.name).toLowerCase()]}),lost:lost};
   st.textContent='تمت قراءة '+pages+' صفحة'+(pages===data.length?' = ':'، و')+'الأسماء الموجودة بالجدول '+data.length+'. '+(lost?'تنبيه: '+lost+' صفحة لم تُقرأ.':'كل الصفحات موجودة.')+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
  };
 
