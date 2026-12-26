@@ -2881,6 +2881,15 @@ html body>.stamps{bottom:auto;height:100vh;height:100lvh}
  b.onclick=function(){if(!shown){show();return}toggle();hide()};
  show();
  function icon(){document.getElementById('fsi').setAttribute('d',on()?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}
+ /* في ملء الشاشة نفرض ارتفاع الشاشة الحقيقي على صفحة الرمز وخلفيتها */
+ function fit(){
+  var h=on()?Math.max(innerHeight,screen.height)+'px':'',g=document.getElementById('gate');
+  if(g)g.style.minHeight=h;
+  [].forEach.call(document.querySelectorAll('body>.stamps'),function(s){s.style.height=h});
+  el.style.minHeight=h;document.body.style.minHeight=h;
+ }
+ ['fullscreenchange','webkitfullscreenchange','resize'].forEach(function(n){addEventListener(n,function(){fit();setTimeout(fit,400)},true);document.addEventListener(n,function(){setTimeout(fit,400)})});
+ var tag=document.createElement('i');tag.textContent='v5';tag.style.cssText='position:fixed;right:6px;bottom:4px;font:10px sans-serif;opacity:.35;color:#fff;z-index:2147483000;pointer-events:none;display:block!important';document.body.appendChild(tag);
  document.addEventListener('fullscreenchange',icon);document.addEventListener('webkitfullscreenchange',icon);
 })();
 </script>
