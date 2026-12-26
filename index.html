@@ -2632,7 +2632,55 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
   var rt=o.weekly_rating==null?'':String(o.weekly_rating).replace(/[^\d.]/g,'');
   return{name:name,flags:o.flagged==null?'':+o.flagged,rating:rt,tickets:o.weekly_count==null?'':+o.weekly_count,h:lw?(lw[1]?+lw[1]:0)*24+ +lw[2]:'',m:lw?+lw[3]:''};
  }
- /* يأخذ من الفيديو لقطة واحدة لكل صفحة ثابتة، ويتجاهل أثناء التمرير والتكرار */
+ /* فك الفيديو إطاراً بإطار (WebCodecs): أسرع بكثير من القفز، ولا يتخطى أي جزء */
+  async function decodeAll(file,onFrame){
+   if(!window.VideoDecoder)throw 0;
+   var buf=await file.arrayBuffer(),V=new DataView(buf),u8=new Uint8Array(buf);
+   function u32(o){return V.getUint32(o)}
+   function boxes(a,b){var out=[];while(a+8<=b){var n=u32(a),h=8;if(n===1){n=u32(a+8)*4294967296+u32(a+12);h=16}else if(!n)n=b-a;if(n<h)break;out.push({t:String.fromCharCode(u8[a+4],u8[a+5],u8[a+6],u8[a+7]),s:a+h,e:Math.min(a+n,b)});a+=n}return out}
+   function get(p,name){return p&&boxes(p.s,p.e).find(function(x){return x.t===name})}
+   var moov=get({s:0,e:buf.byteLength},'moov'),trak,mdia;
+   boxes(moov.s,moov.e).forEach(function(x){var md=x.t==='trak'&&get(x,'mdia'),h=md&&get(md,'hdlr');if(h&&u32(h.s+8)===0x76696465){trak=x;mdia=md}});
+   var tk=get(trak,'tkhd'),mx=tk.s+(u8[tk.s]?52:40);if(u32(mx)!==65536||u32(mx+16)!==65536)throw 0; /* فيديو مُدار: نستعمل الطريقة العادية */
+   var mh=get(mdia,'mdhd'),scale=u32(mh.s+(u8[mh.s]?20:12)),st=get(get(mdia,'minf'),'stbl'),sd=get(st,'stsd');
+   var en=boxes(sd.s+8,sd.e)[0],cf=boxes(en.s+78,en.e).find(function(x){return/^(avcC|hvcC|vpcC)$/.test(x.t)}),c=u8.subarray(cf.s,cf.e),codec,desc=c;
+   function hx(n){return(n<16?'0':'')+n.toString(16)}
+   if(cf.t==='avcC')codec='avc1.'+hx(c[1])+hx(c[2])+hx(c[3]);
+   else if(cf.t==='hvcC'){
+    var comp=u32(cf.s+2),rev=0;for(var b=0;b<32;b++)rev=(rev*2+((comp>>>b)&1));
+    var con=[].slice.call(c,6,12);while(con.length&&!con[con.length-1])con.pop();
+    codec=en.t+'.'+['','A','B','C'][c[1]>>6]+(c[1]&31)+'.'+rev.toString(16)+'.'+(c[1]&32?'H':'L')+c[12]+con.map(function(x){return'.'+x.toString(16)}).join('');
+   }else{codec='vp09.'+[c[4],c[5],c[6]>>4].map(function(x){return(x<10?'0':'')+x}).join('.');desc=null}
+   function table(name){var x=get(st,name);return x&&{s:x.s+8,n:u32(x.s+4),x:x}}
+   var sz=get(st,'stsz'),N=u32(sz.s+8),fixed=u32(sz.s+4),sizes=[],i,j,k;
+   for(i=0;i<N;i++)sizes.push(fixed||u32(sz.s+12+i*4));
+   var co=table('stco'),co64=co?null:table('co64'),sc=table('stsc'),offs=[],nch=(co||co64).n;
+   for(i=0,k=0;i<nch;i++){
+    var o=co?u32(co.s+i*4):u32(co64.s+i*8)*4294967296+u32(co64.s+i*8+4),per=0;
+    for(j=0;j<sc.n;j++)if(u32(sc.s+j*12)<=i+1)per=u32(sc.s+j*12+4);
+    for(j=0;j<per&&k<N;j++,k++){offs.push(o);o+=sizes[k]}
+   }
+   function runs(tb,signed){var out=[];if(tb)for(var i=0;i<tb.n;i++){var n=u32(tb.s+i*8),val=signed?V.getInt32(tb.s+i*8+4):u32(tb.s+i*8+4);while(n--)out.push(val)}return out}
+   var dur=runs(table('stts')),cts=runs(table('ctts'),true),ss=table('stss'),keys=null;
+   if(ss){keys={};for(i=0;i<ss.n;i++)keys[u32(ss.s+i*4)-1]=1}
+   var cfg={codec:codec,codedWidth:V.getUint16(en.s+24),codedHeight:V.getUint16(en.s+26),optimizeForLatency:false};if(desc)cfg.description=desc;
+   if(!(await VideoDecoder.isConfigSupported(cfg)).supported)throw 0;
+   var total=dur.reduce(function(a,b){return a+b},0)/scale,bad=null,next=0,got=0,lastOut=Date.now();
+   var dec=new VideoDecoder({output:function(f){try{var at=f.timestamp/1e6;got++;lastOut=Date.now();if(at>=next){next=at+.05;onFrame(f,at/total)}}catch(e){bad=e}f.close()},error:function(e){bad=e}});
+   dec.configure(cfg);
+   try{
+    for(i=0,k=0;i<N;i++){
+     while(dec.decodeQueueSize>8&&!bad){if(Date.now()-lastOut>8000)throw 0;await new Promise(function(r){setTimeout(r,4)})}
+     if(bad)throw bad;
+     dec.decode(new EncodedVideoChunk({type:!keys||keys[i]?'key':'delta',timestamp:Math.round((k+(cts[i]||0))*1e6/scale),data:u8.subarray(offs[i],offs[i]+sizes[i])}));
+     k+=dur[i];
+    }
+    await Promise.race([dec.flush(),new Promise(function(r,j){setTimeout(j,15000)})]);
+    if(bad||got<N*.95)throw 0;
+   }finally{if(dec.state!=='closed')dec.close()}
+  }
+  /* يأخذ من الفيديو لقطة واحدة لكل صفحة ثابتة، ويتجاهل أثناء التمرير والتكرار */
+  var how='';
   async function frames(file,emit){
    var v=document.createElement('video'),u=URL.createObjectURL(file);v.muted=true;v.playsInline=true;v.preload='auto';
    function wait(ev,go){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('تعذر قراءة الفيديو'))},15000);v['on'+ev]=function(){clearTimeout(t);res()};v.onerror=function(){clearTimeout(t);rej(new Error('صيغة الفيديو غير مدعومة'))};go()})}
@@ -2647,26 +2695,30 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
     function same(a,b,max){var n=0;for(var i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>60&&++n>max)return false;return true}
     var jobs=[];
     function jpg(cv0){return new Promise(function(o){cv0.toBlob(o,'image/jpeg',.9)})}
-    function look(){
+    function look(src,part){
      if(count>=300)return;
-     mg.drawImage(v,SX,SY,SW,SH,0,0,m.width,m.height);
+     mg.drawImage(src,SX,SY,SW,SH,0,0,m.width,m.height);
      var d0=mg.getImageData(0,0,m.width,m.height).data,px=new Uint8Array(d0.length/4),sum=0;
      for(var p=0;p<px.length;p++){px[p]=d0[p*4+1];sum+=px[p]}
      var max=px.length*.005;
      if(sum/px.length>180){
-      if(!seen.some(function(o){return same(px,o,max)})){seen.push(px);count++;g.drawImage(v,SX,SY,SW,SH,0,0,c.width,c.height);jobs.push(jpg(c).then(emit));c=Object.assign(document.createElement('canvas'),{width:c.width,height:c.height});g=c.getContext('2d')}
+      if(!seen.some(function(o){return same(px,o,max)})){seen.push(px);count++;g.drawImage(src,SX,SY,SW,SH,0,0,c.width,c.height);jobs.push(jpg(c).then(emit));c=Object.assign(document.createElement('canvas'),{width:c.width,height:c.height});g=c.getContext('2d')}
      }else if(!count&&other.length<60&&(!lastAll||!same(px,lastAll,max))){
       /* فيديو بتخطيط مختلف: نحتفظ باللقطة كاملة احتياطاً */
-      lastAll=px;var f=document.createElement('canvas'),k=Math.min(1,1600/Math.max(VW,VH));f.width=Math.round(VW*k);f.height=Math.round(VH*k);f.getContext('2d').drawImage(v,0,0,f.width,f.height);other.push(jpg(f));
+      lastAll=px;var f=document.createElement('canvas'),k=Math.min(1,1600/Math.max(VW,VH));f.width=Math.round(VW*k);f.height=Math.round(VH*k);f.getContext('2d').drawImage(src,0,0,f.width,f.height);other.push(jpg(f));
      }
-     $('#hsst').textContent='جاري فحص الفيديو… '+Math.round(v.currentTime/v.duration*100)+'% — وجدت '+count+' صفحة';
+     $('#hsst').textContent='جاري فحص الفيديو… '+Math.round(part*100)+'% — وجدت '+count+' صفحة';
     }
-    for(var at=.05;at<v.duration&&count<300;at+=.15){await wait('seeked',function(){v.currentTime=at});look()}
+    var quick=true;
+    try{await decodeAll(file,look);how='فحص كل إطار'}catch(e){quick=false;how='الفحص العادي'}
+    /* احتياط للصيغ التي لا يفكها المتصفح مباشرة */
+    if(!quick)for(var at=.05;at<v.duration&&count<300;at+=.1){await wait('seeked',function(){v.currentTime=at});look(v,at/v.duration)}
     await Promise.all(jobs);
     if(!count)(await Promise.all(other)).forEach(emit);
    }finally{v.remove();v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}
   }
   inp.onchange=async function(){
+   how='';
    var all=[].slice.call(inp.files);inp.value='';if(!all.length||busy)return;
    busy=true;var pr=$('#hspr'),bar=pr.firstChild,st=$('#hsst'),notes=[],added=0,done=0,files=[],pool=[],sent=0,t0=Date.now();
    var running=0,queue=[],votes={};
@@ -2718,7 +2770,7 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
   if(files.length>sent)pool.push(send(sent));await Promise.all(pool);
   busy=false;pr.style.display='none';
   var bad=data.filter(function(x){return!ok(x)}).length;
-  st.textContent='تمت قراءة '+added+' هيلبر خلال '+((Date.now()-t0)/1000).toFixed(1)+' ثانية.'+missing()+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
+  st.textContent='تمت قراءة '+added+' هيلبر خلال '+((Date.now()-t0)/1000).toFixed(1)+' ثانية.'+(how?' ('+how+')':'')+missing()+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
  };
 
  /* ===== التصدير ===== */
