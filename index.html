@@ -2851,6 +2851,10 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 })();
 </script>
 
+<style>/* خلفية صفحة الرمز تملأ الشاشة كلها على أي هاتف */
+html body.locked{min-height:100vh;min-height:100dvh;margin-block:0;padding-block:0}
+html body.locked #gate{min-height:100vh;min-height:100dvh;box-sizing:border-box}
+</style>
 <!-- زر ملء الشاشة -->
 <button id="fsb" type="button" aria-label="ملء الشاشة" style="position:fixed;left:4px;bottom:calc(4px + env(safe-area-inset-bottom,0px));opacity:.25;transition:opacity .3s;-webkit-tap-highlight-color:transparent;z-index:2147483000;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--a,#d9782a);background:#2a1a0fd9;color:#fff;display:flex!important;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path id="fsi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <script>
