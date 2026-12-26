@@ -2605,7 +2605,16 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 
  /* ===== قراءة الصور بـ Gemini ===== */
  var PROMPT='This is a screenshot of a game admin panel (Info tab) for ONE player. Read the values EXACTLY as printed and return JSON only:\n{"nickname":"full text after \'Player nickname:\' e.g. \'Helper Bobad\'","flagged":int,"weekly_rating":"text exactly as shown after \'Weekly average rating:\' before the parentheses, e.g. \'4.73753\'","weekly_count":int (the number inside the parentheses after the weekly rating),"last_week_time":"text exactly as shown after \'Last week time:\' e.g. \'1.13:53:23\' or \'20:05:16\'"}\nUse ONLY the Weekly line (not Monthly or Total) and the "Last week time" line (not "Last week average time"). If a value is not visible use null.';
- function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var m=1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=function(){rej(new Error('تعذر فتح الصورة'))};im.src=u})}
+ function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){
+  var W=im.width,H=im.height,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),cut=false;
+  /* لقطة لوحة الأدمن: نرسل مربع Info فقط، فيصغر الملف كثيراً */
+  if(W>H*1.7){
+   c.width=760;c.height=Math.round(760*(H*.7)/(W*.45));g.drawImage(im,W*.49,H*.3,W*.45,H*.7,0,0,c.width,c.height);
+   var d=g.getImageData(0,0,c.width,c.height).data,sum=0;for(var i=1;i<d.length;i+=4)sum+=d[i];
+   cut=sum/(d.length/4)>180;
+  }
+  if(!cut){var k=Math.min(1,1280/Math.max(W,H));c.width=Math.round(W*k);c.height=Math.round(H*k);g.drawImage(im,0,0,c.width,c.height)}
+  URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=function(){rej(new Error('تعذر فتح الصورة'))};im.src=u})}
  async function ask(imgs){
   var k=key();if(!k)throw new Error('المفتاح غير موجود');
   var body=JSON.stringify({contents:[{parts:imgs.reduce(function(p,b,i){p.push({text:'Image '+(i+1)+':'},{inline_data:{mime_type:'image/jpeg',data:b}});return p},[]).concat({text:PROMPT+'\n\nThere are '+imgs.length+' screenshots above, each of one player. Never mix values between images. Return a JSON ARRAY with one such object per image, each with an extra field "image" (its number).'})}],generationConfig:{responseMimeType:'application/json',temperature:0,thinkingConfig:{thinkingLevel:'minimal'}}}),last;
