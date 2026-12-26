@@ -2620,7 +2620,7 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
   var body=JSON.stringify({contents:[{parts:imgs.reduce(function(p,b,i){p.push({text:'Image '+(i+1)+':'},{inline_data:{mime_type:'image/jpeg',data:b}});return p},[]).concat({text:PROMPT+'\n\nThere are '+imgs.length+' screenshots above, each of one player. Never mix values between images. Return a JSON ARRAY with one such object per image, each with an extra field "image" (its number).'})}],generationConfig:{responseMimeType:'application/json',temperature:0,thinkingConfig:{thinkingLevel:'minimal'}}}),last;
   /* لا ننتظر طلباً عالقاً: بعد 4 ثوانٍ (أو عند أي خطأ) نرسل نسخة إلى نموذج آخر ونأخذ أول رد */
   return new Promise(function(resolve,reject){
-   var sent=0,open=0,over=false,hedge,aborts=[],MAX=7,fatal=false;
+   var sent=0,open=0,over=false,hedge,aborts=[],MAX=5;
    function finish(err,val){if(over)return;over=true;clearTimeout(hedge);aborts.forEach(function(a){a.abort()});err?reject(err):resolve(val)}
    function fail(e,delay){
     open--;last=e;if(over)return;
@@ -2628,16 +2628,16 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
    }
    async function go(){
     if(over||sent>=MAX)return;
-    var model=MODELS[sent%MODELS.length],ac=new AbortController(),limit=setTimeout(function(){ac.abort()},25000);sent++;open++;aborts.push(ac);
-    clearTimeout(hedge);if(sent<3)hedge=setTimeout(go,4000);
+    var model=MODELS[sent%MODELS.length],ac=new AbortController(),limit=setTimeout(function(){ac.abort()},60000);sent++;open++;aborts.push(ac);
+    clearTimeout(hedge);if(sent===1)hedge=setTimeout(go,15000);
     try{
      var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:body,signal:ac.signal}),txt=await r.text();
      if(r.ok){var j=JSON.parse(txt),out=((j.candidates&&j.candidates[0]&&j.candidates[0].content.parts)||[]).filter(function(p){return!p.thought}).map(function(p){return p.text||''}).join('');return finish(null,JSON.parse(out.replace(/^\s*```(?:json)?|```\s*$/g,'')))}
      if(r.status===400&&/thinking/i.test(txt)&&body.indexOf('thinkingConfig')>-1){body=body.replace(',"thinkingConfig":{"thinkingLevel":"minimal"}','');sent--;return fail(last)}
      if(r.status===401||r.status===403||/API.?key/i.test(txt))return finish(new Error('المفتاح غير صحيح أو غير مفعّل'));
-     if(r.status===429)return fail(new Error('وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب'),sent<3?0:5000);
-     fail(new Error('خطأ '+r.status),300);
-    }catch(e){fail(new Error(navigator.onLine===false?'لا يوجد اتصال بالإنترنت':'تعذر الاتصال بـ Gemini'),500)}
+     if(r.status===429)return fail(new Error('وصلت لحد Gemini المجاني، انتظر دقيقة وجرّب'),sent<3?1500:12000);
+     fail(new Error('خطأ '+r.status),sent*1500);
+    }catch(e){fail(new Error(navigator.onLine===false?'لا يوجد اتصال بالإنترنت':'تعذر الاتصال بـ Gemini'),sent*2000)}
     finally{clearTimeout(limit)}
    }
    go();
@@ -2741,10 +2741,10 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
    how='';
    var all=[].slice.call(inp.files);inp.value='';if(!all.length||busy)return;
    busy=true;var pr=$('#hspr'),bar=pr.firstChild,st=$('#hsst'),notes=[],added=0,done=0,files=[],pool=[],sent=0,t0=Date.now();
-   var running=0,queue=[],votes={};
+   var running=0,queue=[],votes={},failed=[];
    function send(start){return new Promise(function(res){queue.push(function(){running++;batch(start).finally(function(){running--;next();res()})});next()})}
-   function next(){while(running<6&&queue.length)queue.shift()()}
-   function add(f){files.push(f);if(files.length-sent>=5){pool.push(send(sent));sent+=5}}
+   function next(){while(running<3&&queue.length)queue.shift()()}
+   function add(f){files.push(f);if(files.length-sent>=10){pool.push(send(sent));sent+=10}}
    pr.style.display='block';bar.style.width='0';
    var imgs=all.filter(function(f){return!/^video\//.test(f.type)}),vids=all.filter(function(f){return/^video\//.test(f.type)});
    if(imgs.length>40)notes.push('تمت قراءة أول 40 صورة فقط من '+imgs.length+'، أضف الباقي في دفعة ثانية');
@@ -2775,8 +2775,8 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
     }
    }
   }
-  async function batch(start){
-   var group=files.slice(start,start+5);
+  async function batch(start,again){
+   var group=files.slice(start,start+10);
    try{
     var imgs=await Promise.all(group.map(shrink)),out=[].concat(await ask(imgs));
     var found=group.map(function(_,k){return out.find(function(o){return o&&+o.image===k+1})});
@@ -2784,10 +2784,11 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
     await Promise.all(found.map(async function(o,k){
      try{take(o||[].concat(await ask([imgs[k]]))[0],start+k)}catch(e){notes.push('صورة '+(start+k+1)+': '+e.message)}
     }));
-   }catch(e){notes.push('الصور '+(start+1)+'–'+(start+group.length)+': '+e.message)}
+   }catch(e){if(!again){failed.push(start);return}notes.push('الصور '+(start+1)+'–'+(start+group.length)+': '+e.message)}
    save();draw();done+=group.length;bar.style.width=Math.round(done/files.length*100)+'%';st.textContent='تمت قراءة '+done+' من '+files.length+'…';
   }
   if(files.length>sent)pool.push(send(sent));await Promise.all(pool);
+  for(var fi=0;fi<failed.length;fi++){st.textContent='إعادة محاولة الدفعة '+(fi+1)+' من '+failed.length+'…';await new Promise(function(o){setTimeout(o,5000)});await batch(failed[fi],true)}
   busy=false;pr.style.display='none';
   var bad=data.filter(function(x){return!ok(x)}).length;
   st.textContent='تمت قراءة '+added+' هيلبر خلال '+((Date.now()-t0)/1000).toFixed(1)+' ثانية.'+(how?' ('+how+')':'')+missing()+(bad?' تنبيه: '+bad+' صف أحمر يحتاج مراجعة.':'')+(notes.length?' — '+notes.join(' — '):'');
