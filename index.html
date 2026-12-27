@@ -150,9 +150,18 @@ body.light #vm{background:#fff;color:#1d2436}
 #gate .foot{font-size:12px;font-weight:700;letter-spacing:2px;color:#9aa4b8;border:1px solid var(--a,#d9782a);border-radius:99px;padding:6px 18px}
 @media(prefers-reduced-motion:reduce){.st{animation:none}}
 </style>
-<div id="gate"><div class="stamps" aria-hidden="true"><i class="st ring" style="left:-6%;top:3%;--s:130px;--r:-18deg;animation-delay:-0.0s"></i><i class="st" style="left:68%;top:1%;--s:108px;--r:14deg;animation-delay:-0.7s"></i><i class="st" style="left:36%;top:9%;--s:62px;--r:-8deg;animation-delay:-1.4s"></i><i class="st ring" style="left:80%;top:19%;--s:128px;--r:-12deg;animation-delay:-2.1s"></i><i class="st" style="left:-4%;top:24%;--s:86px;--r:20deg;animation-delay:-2.8s"></i><i class="st" style="left:84%;top:39%;--s:78px;--r:17deg;animation-delay:-3.5s"></i><i class="st ring" style="left:-12%;top:45%;--s:126px;--r:12deg;animation-delay:-4.2s"></i><i class="st ring" style="left:78%;top:57%;--s:124px;--r:-20deg;animation-delay:-4.9s"></i><i class="st" style="left:1%;top:66%;--s:80px;--r:-15deg;animation-delay:-5.6s"></i><i class="st" style="left:64%;top:76%;--s:88px;--r:10deg;animation-delay:-6.3s"></i><i class="st ring" style="left:-5%;top:82%;--s:122px;--r:-10deg;animation-delay:-7.0s"></i><i class="st ring" style="left:34%;top:87%;--s:92px;--r:16deg;animation-delay:-7.7s"></i><i class="st" style="left:80%;top:89%;--s:100px;--r:-6deg;animation-delay:-8.4s"></i><i class="st" style="left:27%;top:73%;--s:54px;--r:24deg;animation-delay:-9.1s"></i></div><div class="by"><span>بواسطة</span><b dir="ltr">Moderator Nabil</b></div><div class="card"><img id="glogo" alt=""><h2>إحصائيات الـ Helper</h2><p>اكتب الرمز</p>
+<style>
+#guide{display:flex;flex:none;align-items:center;gap:14px;box-sizing:border-box;width:100%;max-width:340px;padding:12px 16px;border-radius:22px;text-decoration:none;text-align:right;color:#fff;background:linear-gradient(135deg,#f08a3c,#d5402a);box-shadow:inset 0 1px 0 #ffffff66,0 14px 30px -12px #e0552a;transition:transform .15s}
+#guide:active{transform:scale(.96)}#guide:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#guide .gp{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:#fff;animation:gp 1.8s ease-out infinite}
+#guide svg{width:24px;height:24px;fill:#d5402a}
+#guide .gt{display:flex;flex-direction:column;gap:2px}#guide b{font-size:19px;font-weight:800}#guide small{font-size:13px}
+@keyframes gp{from{box-shadow:0 0 0 0 #ffffffaa}to{box-shadow:0 0 0 12px #fff0}}
+@media(prefers-reduced-motion:reduce){#guide .gp{animation:none}}
+</style>
+<div id="gate"><a id="guide" href="https://youtu.be/g4TFzd4LhLE?si=MrJSIXTAeQ7GXWfe" dir="rtl"><span class="gp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><span class="gt"><b>اضغط هنا</b><small>للانتقال إلى شرح استخدام الموقع</small></span></a><div class="stamps" aria-hidden="true"><i class="st ring" style="left:-6%;top:3%;--s:130px;--r:-18deg;animation-delay:-0.0s"></i><i class="st" style="left:68%;top:1%;--s:108px;--r:14deg;animation-delay:-0.7s"></i><i class="st" style="left:36%;top:9%;--s:62px;--r:-8deg;animation-delay:-1.4s"></i><i class="st ring" style="left:80%;top:19%;--s:128px;--r:-12deg;animation-delay:-2.1s"></i><i class="st" style="left:-4%;top:24%;--s:86px;--r:20deg;animation-delay:-2.8s"></i><i class="st" style="left:84%;top:39%;--s:78px;--r:17deg;animation-delay:-3.5s"></i><i class="st ring" style="left:-12%;top:45%;--s:126px;--r:12deg;animation-delay:-4.2s"></i><i class="st ring" style="left:78%;top:57%;--s:124px;--r:-20deg;animation-delay:-4.9s"></i><i class="st" style="left:1%;top:66%;--s:80px;--r:-15deg;animation-delay:-5.6s"></i><i class="st" style="left:64%;top:76%;--s:88px;--r:10deg;animation-delay:-6.3s"></i><i class="st ring" style="left:-5%;top:82%;--s:122px;--r:-10deg;animation-delay:-7.0s"></i><i class="st ring" style="left:34%;top:87%;--s:92px;--r:16deg;animation-delay:-7.7s"></i><i class="st" style="left:80%;top:89%;--s:100px;--r:-6deg;animation-delay:-8.4s"></i><i class="st" style="left:27%;top:73%;--s:54px;--r:24deg;animation-delay:-9.1s"></i></div><div class="by"><span>بواسطة</span><b dir="ltr">Moderator Nabil</b></div><div class="card"><img id="glogo" alt=""><h2>إحصائيات الـ Helper</h2><p>اكتب الرمز</p>
 <div class="field"><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" placeholder="الرمز" aria-label="الرمز"><button type="button" id="eye" aria-label="إظهار الرمز">إظهار</button></div>
-<p id="bad" role="alert"></p></div><button type="button" class="foot" id="chico" dir="ltr">Chico Naf</button></div>
+<p id="bad" role="alert"></p></div></div>
 <script>
 (function(){var P='Chico',K='helper-gate',i=document.getElementById('pw');
 function open_(){document.body.classList.remove('locked')}
@@ -626,21 +635,6 @@ document.fonts.load('900 30px AS','ا A').then(draw);document.fonts.ready.then(d
 </script>
 <script>if(document.getElementById("days").children.length){try{draw();document.getElementById("ios-note").remove()}catch(e){document.getElementById("ios-note").textContent="خطأ في رسم التصميم: "+e.message}}</script>
 <script>(function(){var l='';try{l=JSON.parse(localStorage.getItem('helper-boot2')).l||''}catch(e){}document.getElementById('glogo').src=l.indexOf('data:image/')===0?l:LOGO})()</script>
-<script>
-(function(){var b=document.getElementById('chico'),g=document.getElementById('gate'),logo=document.getElementById('glogo'),busy=false;
-b.setAttribute('aria-label',b.textContent);
-b.innerHTML=Array.from(b.textContent).map(function(c){return '<i aria-hidden="true">'+c+'</i>'}).join('');
-b.onclick=function(){if(busy)return;busy=true;setTimeout(function(){busy=false},1200);
-if(navigator.vibrate)navigator.vibrate([40,60,80]);
-logo.animate([{scale:1,rotate:'0deg'},{scale:1.45,rotate:'200deg',filter:'drop-shadow(0 0 28px #f6ad5c)'},{scale:1,rotate:'360deg'}],{duration:1100,easing:'cubic-bezier(.3,1.4,.5,1)'});
-g.querySelectorAll('.st').forEach(function(e,i){e.animate([{opacity:.65,offset:.5}],{duration:750,delay:i*40});e.animate([{scale:1.35,offset:.5}],{duration:750,delay:i*40,pseudoElement:'::before'})});
-b.querySelectorAll('i').forEach(function(e,i){e.animate([{translate:'0 0',color:'#9aa4b8'},{translate:'0 -11px',color:'#f6ad5c'},{translate:'0 0',color:'#9aa4b8'}],{duration:450,delay:i*45,easing:'ease-out'})});
-g.querySelector('.by b').animate([{scale:1},{scale:1.3,filter:'drop-shadow(0 0 14px #f6ad5c)'},{scale:1}],{duration:800,delay:150,easing:'cubic-bezier(.3,1.5,.5,1)'});
-g.querySelectorAll('.card h2,.card p').forEach(function(e,i){e.animate([{translate:'0 0'},{translate:'0 -7px'},{translate:'0 0'}],{duration:500,delay:200+i*90,easing:'ease-in-out'})});
-var r=logo.getBoundingClientRect();
-[0,180,360].forEach(function(d){var w=document.createElement('i');w.className='wave';w.style.left=r.left+'px';w.style.top=r.top+'px';g.append(w);
-w.animate([{scale:1,opacity:.9},{scale:5,opacity:0}],{duration:800,delay:d,fill:'both',easing:'ease-out'}).onfinish=function(){w.remove()}})}})();
-</script>
 
 <style>
 body{isolation:isolate}
@@ -673,8 +667,8 @@ body:not(.locked)>:not(.stamps):not(dialog):not(#c):not(#dock):not(#prog){animat
 (function(){function el(t,a){var e=document.createElement(t);Object.assign(e,a);return e}
 var body=document.body,gate=document.getElementById('gate'),src=document.getElementById('glogo').src;
 var bg=gate.querySelector('.stamps').cloneNode(true);body.append(bg);
-var f=el('footer',{id:'foot'}),p=el('p',{textContent:'بواسطة'}),n=el('b',{textContent:'Moderator Nabil',dir:'ltr'}),c=el('button',{type:'button',textContent:'Chico Naf',dir:'ltr'});
-c.onclick=function(){bg.querySelectorAll('.st').forEach(function(e,i){e.animate([{opacity:.65,offset:.5}],{duration:750,delay:i*50});e.animate([{scale:1.35,offset:.5}],{duration:750,delay:i*50,pseudoElement:'::before'})});window.scrollTo({top:0,behavior:'smooth'})};
+var f=el('footer',{id:'foot'}),p=el('p',{textContent:'بواسطة'}),n=el('b',{textContent:'Moderator Nabil',dir:'ltr'}),c=el('button',{type:'button',textContent:'رابط شرح عن الموقع',dir:'rtl'});
+c.onclick=function(){location.href='https://youtu.be/g4TFzd4LhLE?si=MrJSIXTAeQ7GXWfe'};
 p.append(n);f.append(p,c);body.append(f)})();
 </script>
 <style>
@@ -1799,14 +1793,15 @@ pm.innerHTML='<header class="pm-hd"><img class="pm-logo" alt=""><div><h3>الق�
 +'<p class="pm-sec">الدليل</p>'
 +item('data-i="-1"','M12 3l8 3v6c0 5-3.4 8-8 9c-4.600-1-8-4-8-9V6z M8.500 12l2.500 2.500l4.500-5','قوانين One State','دليل المخالفات والعقوبات',1)
 +item('data-i="calc"','M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 7h8 M8 12h.01 M12 12h.01 M16 12h.01 M8 16h.01 M12 16h.01 M16 16h.01','حاسبة العقوبة','اجمع المخالفات واعرف العقوبة',2)
-+item('data-i="adm"','M4 6h16v14H4z M4 10h16 M10 10v10 M16 10v10 M8 3v4 M16 3v4','ادمنستريتور','جدول الفريق وإحصائيات الديسكورد',3);})();
++item('data-i="adm"','M4 6h16v14H4z M4 10h16 M10 10v10 M16 10v10 M8 3v4 M16 3v4','ادمنستريتور','جدول الفريق وإحصائيات الديسكورد',3)
++item('data-i="yt"','M8 5l11 7-11 7z','شرح عن الموقع','فيديو على يوتيوب',4);})();
 var cur=-1,inp=d.querySelector('input');
 function show(){var q=inp.value.trim().toLowerCase(),any=false;all.forEach(function(x,i){var n=0;x.querySelectorAll('article').forEach(function(a){a.hidden=a.textContent.toLowerCase().indexOf(q)<0;if(!a.hidden)n++});x.hidden=!n||(cur>=0&&i!==cur);if(!x.hidden)any=true});none.hidden=any;chips.forEach(function(c){c.classList.toggle('on',+c.dataset.c===cur)})}
 function label(){d.querySelector('[data-r=theme]').textContent=S.theme=='light'?'وضع ليلي':'وضع نهاري'}
 function open(){d.classList.remove('conly');cur=-1;inp.value='';show();label();d.querySelector('img').src=S.logo||LOGO;d.hidden=false;document.body.classList.add('rules');scrollTo(0,0);d.querySelectorAll('.stats b').forEach(function(b){countUp(b,0,+(b.dataset.v||(b.dataset.v=b.textContent)))})}
 function close(){d.hidden=true;document.body.classList.remove('rules');scrollTo(0,0)}
 function theme(){act.theme();label()}
-pm.onclick=function(e){if(e.target===pm){var r=pm.getBoundingClientRect();if(e.clientX>r.right)pm.close();return}var t=e.target.closest('button');if(!t)return;pm.close();if(t.dataset.i==='adm')window.openAdm();else if(t.dataset.i!=='x'){open();if(t.dataset.i==='calc')d.classList.add('conly')}};
+pm.onclick=function(e){if(e.target===pm){var r=pm.getBoundingClientRect();if(e.clientX>r.right)pm.close();return}var t=e.target.closest('button');if(!t)return;pm.close();if(t.dataset.i==='yt')location.href='https://youtu.be/g4TFzd4LhLE?si=MrJSIXTAeQ7GXWfe';else if(t.dataset.i==='adm')window.openAdm();else if(t.dataset.i!=='x'){open();if(t.dataset.i==='calc')d.classList.add('conly')}};
 d.onclick=function(e){var t=e.target.closest('button');if(!t)return;
 if(t.dataset.r==='stats')return close();if(t.dataset.r==='theme')return theme();if(t.dataset.r==='calc')return d.querySelector('#calc').scrollIntoView({behavior:'smooth'});if(t.closest('#calc'))return;
 cur=+t.dataset.c;show();t.scrollIntoView({block:'nearest',inline:'center'});var f=all[cur<0?0:cur];if(f&&!f.hidden)scrollTo({top:f.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})};
@@ -2890,5 +2885,6 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
 })();
 </script>
 
+<style>#gate button.foot,#foot button{letter-spacing:0!important}</style>
 </body>
 </html>
