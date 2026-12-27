@@ -159,6 +159,9 @@ body.light #vm{background:#fff;color:#1d2436}
 @keyframes gp{from{box-shadow:0 0 0 0 #ffffffaa}to{box-shadow:0 0 0 12px #fff0}}
 @media(prefers-reduced-motion:reduce){#guide .gp{animation:none}}
 </style>
+<script>
+function goGuide(){var u="https://youtu.be/g4TFzd4LhLE?si=MrJSIXTAeQ7GXWfe";location.href=/android/i.test(navigator.userAgent)?'intent://'+u.slice(8)+'#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(u)+';end':u}
+</script>
 <div id="gate"><a id="guide" href="#" role="button" dir="rtl"><span class="gp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><span class="gt"><b>اضغط هنا</b><small>للانتقال إلى شرح استخدام الموقع</small></span></a><div class="stamps" aria-hidden="true"><i class="st ring" style="left:-6%;top:3%;--s:130px;--r:-18deg;animation-delay:-0.0s"></i><i class="st" style="left:68%;top:1%;--s:108px;--r:14deg;animation-delay:-0.7s"></i><i class="st" style="left:36%;top:9%;--s:62px;--r:-8deg;animation-delay:-1.4s"></i><i class="st ring" style="left:80%;top:19%;--s:128px;--r:-12deg;animation-delay:-2.1s"></i><i class="st" style="left:-4%;top:24%;--s:86px;--r:20deg;animation-delay:-2.8s"></i><i class="st" style="left:84%;top:39%;--s:78px;--r:17deg;animation-delay:-3.5s"></i><i class="st ring" style="left:-12%;top:45%;--s:126px;--r:12deg;animation-delay:-4.2s"></i><i class="st ring" style="left:78%;top:57%;--s:124px;--r:-20deg;animation-delay:-4.9s"></i><i class="st" style="left:1%;top:66%;--s:80px;--r:-15deg;animation-delay:-5.6s"></i><i class="st" style="left:64%;top:76%;--s:88px;--r:10deg;animation-delay:-6.3s"></i><i class="st ring" style="left:-5%;top:82%;--s:122px;--r:-10deg;animation-delay:-7.0s"></i><i class="st ring" style="left:34%;top:87%;--s:92px;--r:16deg;animation-delay:-7.7s"></i><i class="st" style="left:80%;top:89%;--s:100px;--r:-6deg;animation-delay:-8.4s"></i><i class="st" style="left:27%;top:73%;--s:54px;--r:24deg;animation-delay:-9.1s"></i></div><div class="by"><span>بواسطة</span><b dir="ltr">Moderator Nabil</b></div><div class="card"><img id="glogo" alt=""><h2>إحصائيات الـ Helper</h2><p>اكتب الرمز</p>
 <div class="field"><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" placeholder="الرمز" aria-label="الرمز"><button type="button" id="eye" aria-label="إظهار الرمز">إظهار</button></div>
 <p id="bad" role="alert"></p></div></div>
@@ -170,7 +173,7 @@ document.getElementById('guide').onclick=function(e){e.preventDefault();window.w
 (function(){var P='Chico',K='helper-gate',i=document.getElementById('pw');
 function open_(){document.body.classList.remove('locked')}
 try{if(localStorage.getItem(K)===P)open_()}catch(e){}
-function go(){if(i.value.trim()===P){try{localStorage.setItem(K,P)}catch(e){}open_();if(window.wantGuide){window.wantGuide=false;location.href='https://youtu.be/g4TFzd4LhLE?si=MrJSIXTAeQ7GXWfe'}}else document.getElementById('bad').textContent='الرمز غير صحيح'}
+function go(){if(i.value.trim()===P){try{localStorage.setItem(K,P)}catch(e){}open_();if(window.wantGuide){window.wantGuide=false;goGuide()}}else document.getElementById('bad').textContent='الرمز غير صحيح'}
 /* نغمة النجاح: ثلاث نوتات صاعدة */
 var AC=window.AudioContext||window.webkitAudioContext,au=null,was=false;
 function wake(){try{au=au||new AC();if(au.state==='suspended')au.resume()}catch(e){}}
@@ -672,7 +675,7 @@ body:not(.locked)>:not(.stamps):not(dialog):not(#c):not(#dock):not(#prog){animat
 var body=document.body,gate=document.getElementById('gate'),src=document.getElementById('glogo').src;
 var bg=gate.querySelector('.stamps').cloneNode(true);body.append(bg);
 var f=el('footer',{id:'foot'}),p=el('p',{textContent:'بواسطة'}),n=el('b',{textContent:'Moderator Nabil',dir:'ltr'}),c=el('button',{type:'button',textContent:'رابط شرح عن الموقع',dir:'rtl'});
-c.onclick=function(){location.href='https://youtu.be/g4TFzd4LhLE?si=MrJSIXTAeQ7GXWfe'};
+c.onclick=function(){goGuide()};
 p.append(n);f.append(p,c);body.append(f)})();
 </script>
 <style>
@@ -1805,7 +1808,7 @@ function label(){d.querySelector('[data-r=theme]').textContent=S.theme=='light'?
 function open(){d.classList.remove('conly');cur=-1;inp.value='';show();label();d.querySelector('img').src=S.logo||LOGO;d.hidden=false;document.body.classList.add('rules');scrollTo(0,0);d.querySelectorAll('.stats b').forEach(function(b){countUp(b,0,+(b.dataset.v||(b.dataset.v=b.textContent)))})}
 function close(){d.hidden=true;document.body.classList.remove('rules');scrollTo(0,0)}
 function theme(){act.theme();label()}
-pm.onclick=function(e){if(e.target===pm){var r=pm.getBoundingClientRect();if(e.clientX>r.right)pm.close();return}var t=e.target.closest('button');if(!t)return;pm.close();if(t.dataset.i==='yt')location.href='https://youtu.be/g4TFzd4LhLE?si=MrJSIXTAeQ7GXWfe';else if(t.dataset.i==='adm')window.openAdm();else if(t.dataset.i!=='x'){open();if(t.dataset.i==='calc')d.classList.add('conly')}};
+pm.onclick=function(e){if(e.target===pm){var r=pm.getBoundingClientRect();if(e.clientX>r.right)pm.close();return}var t=e.target.closest('button');if(!t)return;pm.close();if(t.dataset.i==='yt')goGuide();else if(t.dataset.i==='adm')window.openAdm();else if(t.dataset.i!=='x'){open();if(t.dataset.i==='calc')d.classList.add('conly')}};
 d.onclick=function(e){var t=e.target.closest('button');if(!t)return;
 if(t.dataset.r==='stats')return close();if(t.dataset.r==='theme')return theme();if(t.dataset.r==='calc')return d.querySelector('#calc').scrollIntoView({behavior:'smooth'});if(t.closest('#calc'))return;
 cur=+t.dataset.c;show();t.scrollIntoView({block:'nearest',inline:'center'});var f=all[cur<0?0:cur];if(f&&!f.hidden)scrollTo({top:f.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})};
