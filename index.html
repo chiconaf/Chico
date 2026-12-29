@@ -1217,7 +1217,7 @@ function review(found,trusted,files){
     if(!S.data[0].some(o=>key(o.name)===key(name))){S.extra=[...(S.extra||[]),name];S.data.forEach(D=>D.push(blank(key(name),name)))}
     q=S.data[S.day].find(o=>key(o.name)===key(name));
    }
-   Object.keys(L).forEach(k=>{if(v(k)!=='')q[k]=k=='r'?Math.min(5,Math.max(0,+v(k)||0)):Math.max(0,Math.round(+v(k)||0))});
+   Object.keys(L).forEach(k=>{if(k=='r'&&+v(k)>5)return;if(v(k)!=='')q[k]=k=='r'?Math.min(5,Math.max(0,+v(k)||0)):Math.max(0,Math.round(+v(k)||0))});
   });
   if(mode==='replace'){
    const out=n=>!keepSet.has(key(n));
@@ -1335,7 +1335,7 @@ function applyMedia(res,day,full){
   if(p.tickets!=='')q.t=num(p.tickets);
   if(p.flags!=='')q.f=num(p.flags);
   if(p.h!==''){const h=num(p.h);q.d=Math.floor(h/24);q.h=h%24;q.m=num(p.m)}
-  if(q.t===0)q.r=null;else if(p.rating!=='')q.r=Math.min(5,Math.max(0,Math.floor(+p.rating*100+1e-6)/100));
+  if(q.t===0)q.r=null;else q.r=p.rating===''?null:Math.floor(+p.rating*100+1e-6)/100;
  });
  /* الفيديو قائمة كاملة: تُحذف الأسماء غير الموجودة فيه. ولا حذف إذا فاتت صفحة */
  let removed=[];
@@ -2680,13 +2680,19 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
    go();
   });
  }
- function fromAI(o){
+   /* يقرأ التقييم: يقبل الفاصلة والأرقام العربية، وما كان أكبر من 5 يُترك فارغاً */
+  function readRating(v){
+   if(v==null)return'';
+   var t=String(v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[,،٫]/g,'.'),m=/\d+(\.\d+)?/.exec(t);
+   return m&&+m[0]<=5?m[0]:'';
+  }
+function fromAI(o){
   if(!o)return null;
   var m=/^(\S+)\s+(\S+)/.exec(String(o.nickname||'').trim());if(!m)return null;
   if(!/^helper$/i.test(m[1]))return{skip:String(o.nickname)};
   var name=m[2].charAt(0).toUpperCase()+m[2].slice(1);
   var lw=/^(?:(\d+)\.)?(\d{1,2}):(\d{2}):(\d{2})/.exec(String(o.last_week_time||'').trim());
-  var rt=o.weekly_rating==null?'':String(o.weekly_rating).replace(/[^\d.]/g,'');
+  var rt=readRating(o.weekly_rating);
   return{name:name,flags:o.flagged==null?'':+o.flagged,rating:rt,tickets:o.weekly_count==null?'':+o.weekly_count,h:lw?(lw[1]?+lw[1]:0)*24+ +lw[2]:'',m:lw?+lw[3]:''};
  }
  /* فك الفيديو إطاراً بإطار (WebCodecs): أسرع بكثير من القفز، ولا يتخطى أي جزء */
