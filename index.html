@@ -550,7 +550,7 @@ const DISCORD='https://discord.com/channels/1484227918556168243/1547334137793486
 const DISCORD_WARN='https://discord.com/channels/1484227918556168243/1547570953364578314';
 function goDiscord(DISCORD_URL){location.href=/android/i.test(navigator.userAgent)?'intent://'+DISCORD_URL.slice(8)+'#Intent;scheme=https;package=com.discord;S.browser_fallback_url='+encodeURIComponent(DISCORD_URL)+';end':DISCORD_URL}
 /* رسالة إنذار التقييم: من الأقل تقييماً إلى الأعلى */
-const warnReport=()=>[...low().sort((a,b)=>a.r-b.r).map(p=>'- Helper '+p.name+': '+p.r.toFixed(2)),'','-# يرجى منكم رفع التقييم بأسرع وقت ممكن'].join('\n');
+const warnReport=()=>[...low().sort((a,b)=>a.r-b.r).map(p=>{const n=need(p);return '- Helper '+p.name+': '+p.r.toFixed(2)+(n?'\nتحتاج '+n+' تكت بتقييم 5 للوصول إلى '+S.target.toFixed(2):'')}),'','-# يرجى منكم رفع التقييم بأسرع وقت ممكن'].join('\n');
 function askDiscord(file,warn){const text=warn?warnReport():report(new Date());document.getElementById('dsc')?.remove();
  const m=document.createElement('dialog');m.id='dsc';m.dir='rtl';
  m.innerHTML='<h3>'+(warn?'رسالة الإنذار جاهزة':'رسالة الإحصائيات جاهزة')+'</h3><p class="hint">انسخها وأرسلها مع الصورة المحفوظة.</p><textarea readonly rows="8" style="width:100%;box-sizing:border-box;unicode-bidi:plaintext;text-align:start"></textarea><div class="bar" style="margin-top:10px"><button type="button" class="main">📋 نسخ الرسالة</button><button type="button">إغلاق</button></div>';
