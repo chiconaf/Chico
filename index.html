@@ -1801,8 +1801,8 @@ pm.innerHTML='<header class="pm-hd"><img class="pm-logo" alt=""><div><h3>الق�
 +item('data-i="-1"','M12 3l8 3v6c0 5-3.4 8-8 9c-4.600-1-8-4-8-9V6z M8.500 12l2.500 2.500l4.500-5','قوانين One State','دليل المخالفات والعقوبات',1)
 +item('data-i="calc"','M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 7h8 M8 12h.01 M12 12h.01 M16 12h.01 M8 16h.01 M12 16h.01 M16 16h.01','حاسبة العقوبة','اجمع المخالفات واعرف العقوبة',2)
 +item('data-i="adm"','M4 6h16v14H4z M4 10h16 M10 10v10 M16 10v10 M8 3v4 M16 3v4','ادمنستريتور','جدول الفريق وإحصائيات الديسكورد',3)
-+item('data-i="yt"','M8 5l11 7-11 7z','شرح عن الموقع','فيديو على يوتيوب',4)
-+item('data-i="ban"','M4 6h11v12H4z M15 10l5-3v10l-5-3','مستخرج تقارير الباند','من الفيديوهات: الاسم والآيدي والكلان',5);})();
++item('data-i="ban"','M4 6h11v12H4z M15 10l5-3v10l-5-3','رسالة حظر الجهاز','من الفيديوهات: الاسم والآيدي والكلان',4)
++item('data-i="yt"','M8 5l11 7-11 7z','شرح عن الموقع','فيديو على يوتيوب',5);})();
 var cur=-1,inp=d.querySelector('input');
 function show(){var q=inp.value.trim().toLowerCase(),any=false;all.forEach(function(x,i){var n=0;x.querySelectorAll('article').forEach(function(a){a.hidden=a.textContent.toLowerCase().indexOf(q)<0;if(!a.hidden)n++});x.hidden=!n||(cur>=0&&i!==cur);if(!x.hidden)any=true});none.hidden=any;chips.forEach(function(c){c.classList.toggle('on',+c.dataset.c===cur)})}
 function label(){d.querySelector('[data-r=theme]').textContent=S.theme=='light'?'وضع ليلي':'وضع نهاري'}
@@ -2927,7 +2927,7 @@ body.light #bx{--ln:#1b22331c;--sf:#fff;--mu:#687089;color:#1b2233;background:ra
 <script>
 (function(){
 var d=document.createElement('dialog');d.id='bx';
-d.innerHTML='<header class="hd"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h11v12H4z M15 10l5-3v10l-5-3"/></svg></span><div><h3>مستخرج تقارير الباند</h3><small>One State</small></div><button type="button" class="x" data-x aria-label="إغلاق">✕</button></header><label class="pk"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 16V4 M7 9l5-5 5 5 M5 20h14"/></svg></span><b>اختر الفيديوهات</b><small>يمكنك اختيار عدة فيديوهات معاً</small><input type="file" accept="video/*" multiple hidden></label><div class="c"><label class="sw"><span>دقة أعلى<small>لقطات أكثر، ووقت أطول</small></span><input type="checkbox"></label><details><summary>الأسطر الثابتة</summary><textarea rows="3"></textarea></details></div><div class="st4" role="status"></div><div class="r"><button type="button" class="m">نسخ الكل</button><button type="button">إعادة الفاشلة</button></div><div></div>';
+d.innerHTML='<header class="hd"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h11v12H4z M15 10l5-3v10l-5-3"/></svg></span><div><h3>رسالة حظر الجهاز</h3><small>One State</small></div><button type="button" class="x" data-x aria-label="إغلاق">✕</button></header><label class="pk"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 16V4 M7 9l5-5 5 5 M5 20h14"/></svg></span><b>اختر الفيديوهات</b><small>يمكنك اختيار عدة فيديوهات معاً</small><input type="file" accept="video/*" multiple hidden></label><div class="c"><label class="sw"><span>دقة أعلى<small>لقطات أكثر، ووقت أطول</small></span><input type="checkbox"></label><details><summary>الأسطر الثابتة</summary><textarea rows="3"></textarea></details></div><div class="st4" role="status"></div><div class="r"><button type="button" class="m">نسخ الكل</button><button type="button">إعادة الفاشلة</button></div><div></div>';
 document.body.append(d);
 var q=function(s){return d.querySelector(s)},file=q('input[type=file]'),acc=q('input[type=checkbox]'),fx=q('textarea'),stat=q('[role=status]'),list=d.lastChild,items=[],busy=false;
 var FK='helper-ban-fixed';fx.value='- Alert 3\n> PermaBan\n<@&1546139539993665556>';try{fx.value=localStorage.getItem(FK)||fx.value}catch(e){}
