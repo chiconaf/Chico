@@ -171,16 +171,18 @@ document.getElementById('guide').onclick=function(e){e.preventDefault();window.w
 </script>
 
 <script>
-(function(){var P='Chico',K='helper-gate',i=document.getElementById('pw');
+(function(){var P='Chico',T='تدريب',K='helper-gate',TK='helper-train',i=document.getElementById('pw');
+function train_(){var d=document.getElementById('train');if(!d)return;if(!d.dataset.only){d.dataset.only=1;d.addEventListener('close',function(){if(!document.body.classList.contains('locked'))return;try{localStorage.removeItem(TK)}catch(e){}i.value='';i.classList.remove('ok','no');document.getElementById('bad').textContent=''})}if(!d.open)d.showModal();d.scrollTop=0}
+window.addEventListener('load',function(){try{if(document.body.classList.contains('locked')&&localStorage.getItem(TK))train_()}catch(e){}});
 function open_(){document.body.classList.remove('locked')}
 try{if(localStorage.getItem(K)===P)open_()}catch(e){}
-function go(){if(i.value.trim()===P){try{localStorage.setItem(K,P)}catch(e){}open_();if(window.wantGuide){window.wantGuide=false;goGuide()}}else document.getElementById('bad').textContent='الرمز غير صحيح'}
+function go(){if(i.value.trim()===T){try{localStorage.setItem(TK,'1')}catch(e){}i.blur();train_()}else if(i.value.trim()===P){try{localStorage.setItem(K,P)}catch(e){}open_();if(window.wantGuide){window.wantGuide=false;goGuide()}}else document.getElementById('bad').textContent='الرمز غير صحيح'}
 /* نغمة النجاح: ثلاث نوتات صاعدة */
 var AC=window.AudioContext||window.webkitAudioContext,au=null,was=false;
 function wake(){try{au=au||new AC();if(au.state==='suspended')au.resume()}catch(e){}}
 function chime(){wake();if(!au)return;[659.25,830.61,1318.5].forEach(function(f,n){var o=au.createOscillator(),g=au.createGain(),t=au.currentTime+n*.11;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g);g.connect(au.destination);o.start(t);o.stop(t+.5)})}
 i.addEventListener('pointerdown',wake);i.addEventListener('keydown',wake);
-i.oninput=function(){var v=i.value.trim(),ok=v===P,m=document.getElementById('bad');if(ok&&!was)chime();was=ok;i.classList.toggle('ok',ok);i.classList.toggle('no',!!v&&!ok);m.classList.toggle('ok',ok);m.textContent=ok?'✓ موثوق':'';clearTimeout(i._t);if(ok)i._t=setTimeout(function(){if(i.value.trim()===P){i.blur();go()}},180)};
+i.oninput=function(){var v=i.value.trim(),ok=v===P||v===T,m=document.getElementById('bad');if(ok&&!was)chime();was=ok;i.classList.toggle('ok',ok);i.classList.toggle('no',!!v&&!ok);m.classList.toggle('ok',ok);m.textContent=ok?'✓ موثوق':'';clearTimeout(i._t);if(ok)i._t=setTimeout(function(){if(i.value.trim()===v){i.blur();go()}},180)};
 document.getElementById('eye').onclick=function(){var h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'إخفاء':'إظهار'};i.onkeydown=function(e){if(e.key==='Enter')go()}})();
 </script>
 <div id="ios-note" style="background:#3a2a10;color:#ffd9a0;border:1px solid #d9782a;border-radius:10px;padding:12px;margin-bottom:10px">إذا بقيت هذه الرسالة ظاهرة فالتصميم لم يعمل: معاينة الملفات في الآيفون لا تشغل السكربت افتح الصفحة من رابط في Safari</div>
@@ -3256,5 +3258,6 @@ body:not(.light) #bx::before{content:"رسالة حظر الجهاز"}
 body:not(.light) #hsd::before{content:"إحصائيات الـ Helper"}
 body:not(.light) #ds::before{content:"إحصائيات الديسكورد"}
 </style>
+<style>body.locked>#train#train[open]{display:block!important}</style>
 </body>
 </html>
