@@ -1127,7 +1127,9 @@ function sim(a,b){a=flat(a);b=flat(b);if(a===b)return 1;let row=[...Array(b.leng
  for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const t=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}
  return 1-row[b.length]/Math.max(a.length,b.length,1)}
 function best(name,list,min){const s=list.map(x=>[sim(name,x),x]).sort((a,b)=>b[0]-a[0]);return s[0]&&s[0][0]>=min&&(!s[1]||s[0][0]>s[1][0])?s[0][1]:null}
-const clean=a=>(Array.isArray(a)?a:[]).filter(p=>p&&String(p.name||p.raw||'').trim()).map(p=>{const o={name:String(p.name||p.raw).trim().replace(/^[\d٠-٩]{0,3}\s*[-–—.)]+\s*/,'').slice(0,24),raw:String(p.raw||p.name).trim(),unsure:Array.isArray(p.unsure)?p.unsure:[]};NK.forEach(k=>{if(p[k]!=null&&p[k]!==''&&isFinite(+p[k]))o[k]=+p[k]});if(o.r===0)delete o.r;return o});
+const bare=n=>String(n).replace(/^\s*(?:helper|هيلبر)(?![a-z])[\s_.\-|:]*(?=\S)/i,'').trim();
+const digits=v=>String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[,٬،](?=\d{3}(?!\d))/g,'').replace(/[٫,،]/g,'.').trim();
+const clean=a=>(Array.isArray(a)?a:[]).filter(p=>p&&String(p.name||p.raw||'').trim()).map(p=>{const o={name:bare(String(p.name||p.raw).trim().replace(/^[\d٠-٩]{0,3}\s*[-–—.)]+\s*/,'')).slice(0,24),raw:String(p.raw||p.name).trim(),unsure:Array.isArray(p.unsure)?p.unsure:[]};NK.forEach(k=>{if(p[k]==null)return;const v=digits(p[k]);if(v!==''&&isFinite(+v))o[k]=+v});if(o.r===0)delete o.r;return o});
 function match(found,roster){
  const free=new Set(roster);
  found.forEach(p=>{let n=best(p.name,[...free],.8);
@@ -1329,7 +1331,9 @@ function isPanel(f){return new Promise(res=>{const i=new Image(),u=URL.createObj
 function applyMedia(res,day,full){
  if(!res.rows.length){msg('لم أجد بيانات في الملف');return}
  const added=[],num=v=>Math.max(0,Math.round(+v||0));
- res.rows.forEach(p=>{const name=String(p.name).slice(0,24);
+ const known=S.data[day].map(o=>o.name);
+  res.rows.forEach(p=>{const n=bare(p.name);p.name=known.find(x=>key(x)===key(n))||best(n,known,.8)||n});
+  res.rows.forEach(p=>{const name=String(p.name).slice(0,24);
   let q=S.data[day].find(o=>key(o.name)===key(name));
   if(!q){
    if(!S.data[0].some(o=>key(o.name)===key(name))){if(!ROSTER.some(n=>key(n)===key(name)))S.extra=[...(S.extra||[]),name];S.gone=(S.gone||[]).filter(g=>g!==key(name));S.data.forEach(D=>D.push(blank(key(name),name)));added.push(name)}
@@ -1352,7 +1356,8 @@ function applyMedia(res,day,full){
   }
  }
  save(true);render();
- msg('تم تطبيق '+res.rows.length+' هيلبر على إحصائيات '+DAYS[day]+(res.lost?' — تنبيه: '+res.lost+' صفحة لم تُقرأ':'')+(added.length?' — أسماء جديدة: '+added.join('، '):'')+(removed.length?' — حُذف: '+removed.join('، '):'')+' — يمكنك التراجع');
+ const zero=S.data[day].filter(o=>!o.t&&!o.f&&!o.d&&!o.h&&!o.m).map(o=>o.name);
+ msg('تم تطبيق '+res.rows.length+' هيلبر على إحصائيات '+DAYS[day]+(res.lost?' — تنبيه: '+res.lost+' صفحة لم تُقرأ':'')+(added.length?' — أسماء جديدة: '+added.join('، '):'')+(removed.length?' — حُذف: '+removed.join('، '):'')+(zero.length?' — بدون إحصائيات ('+zero.length+'): '+zero.join('، '):'')+' — يمكنك التراجع');
 }
 input.onchange=async()=>{
  const all=[...input.files];input.value='';if(!all.length)return;
@@ -2788,8 +2793,8 @@ window.openDS=function(){var gl=document.getElementById('glogo');if(gl&&gl.getAt
   }
 function fromAI(o){
   if(!o)return null;
-  var m=/^(\S+)\s+(\S+)/.exec(String(o.nickname||'').trim());if(!m)return null;
-  if(!/^helper$/i.test(m[1]))return{skip:String(o.nickname)};
+  var nick=String(o.nickname||'').trim(),m=/^(helper)(?![a-z])[\s_.\-|:]*(\S+)/i.exec(nick);
+   if(!m)return/\s/.test(nick)?{skip:nick}:null;
   var name=m[2].charAt(0).toUpperCase()+m[2].slice(1);
   var lw=/^(?:(\d+)\.)?(\d{1,2}):(\d{2}):(\d{2})/.exec(String(o.last_week_time||'').trim());
   var rt=readRating(o.weekly_rating);
@@ -3259,5 +3264,76 @@ body:not(.light) #hsd::before{content:"إحصائيات الـ Helper"}
 body:not(.light) #ds::before{content:"إحصائيات الديسكورد"}
 </style>
 <style>body.locked>#train#train[open]{display:block!important}</style>
+<style id="dockEverywhere">
+html body dialog:is(#pm,#train,#adm,#ds,#hsd,#bx)[open]{position:fixed!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important}
+html body dialog:is(#pm,#train,#hsd,#bx)[open]{overflow-y:auto;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+html body dialog:is(#adm,#ds)[open]{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+html body nav#dock:popover-open{position:fixed;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:14px!important;right:14px!important;width:auto!important;height:fit-content!important;margin:0 auto!important;overflow:visible;direction:rtl}
+html body nav#dock button.bk{display:flex!important;flex:1;width:auto!important;height:auto!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body nav#dock button.bk:disabled{opacity:.35}
+html body dialog nav#dock button:not(.add){color:#d9dce5;min-height:50px;margin:0;padding:4px 0;border:0;background:transparent;box-shadow:none;border-radius:21px}
+html body dialog nav#dock button:not(.bk):not(.cx){display:none!important}
+html body dialog nav#dock button.cx{display:flex!important;flex:1;width:auto!important;height:auto!important}
+html body:not(.light) dialog nav#dock button{color:#d9dce5!important}
+body.locked nav#dock button.bk{display:none!important}
+html body.light dialog nav#dock button{color:#2a3247!important}
+</style>
+<script id="dockBack">
+(function(){
+var dock=document.getElementById('dock');if(!dock)return;
+var FULL='#pm,#train,#adm,#ds,#hsd,#bx',stack=[];
+var back=document.createElement('button');back.type='button';back.className='bk';
+back.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6l-6 6"/></svg></span>رجوع';
+dock.prepend(back);
+var I={chat:'M4 5h16v11H9l-5 4z',game:'M7 8h10a5 5 0 0 1 0 10l-3-3h-4l-3 3a5 5 0 0 1 0-10z',grid:'M4 5h16v14H4z M4 10h16 M10 5v14',chart:'M4 20V11 M10 20V4 M16 20v-6 M21 20H3',save:'M12 3v12 M7 10l5 5l5-5 M4 20h16',zoom:'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14z M16 16l5 5 M8 11h6 M11 8v6',video:'M3 6h13v12H3z M16 10l5-3v10l-5-3',copy:'M9 9h11v11H9z M5 15H4V4h11v1',retry:'M20 12a8 8 0 1 1-3-6 M17 2v4h-4',rules:'M12 3l8 3v6c0 5-4 8-8 9c-4-1-8-4-8-9V6z',calc:'M5 3h14v18H5z M8 7h8 M8 12h1 M12 12h1 M16 12h0 M8 16h1 M12 16h1',up:'M12 20V5 M6 11l6-6l6 6'};
+function q(d,s){return d.querySelector(s)}
+function txt(d,t){return [].find.call(d.querySelectorAll('button'),function(b){return !dock.contains(b)&&b.textContent.indexOf(t)>-1})}
+function hit(s){return function(d){var e=q(d,s);if(e)e.click()}}
+function word(t){return function(d){var e=txt(d,t);if(e){e.click();d.scrollTop=0}}}
+var team=[['الجدول','grid',hit('[data-go=w]')],['الإحصائيات','chart',hit('[data-go=s]')]];
+var MENU={
+ pm:[['القوانين','rules',hit('[data-i="-1"]')],['الحاسبة','calc',hit('[data-i=calc]')],['الإدارة','grid',hit('[data-i=adm]')],['تدريب','chat',hit('[data-i=train]')]],
+ train:[['الديسكورد','chat',word('الديسكورد')],['داخل اللعبة','game',word('داخل اللعبة')]],
+ adm:team.concat([['تكبير','zoom',hit('[data-k=zoom]')],['حفظ الجدول','save',hit('[data-k=img]')]]),
+ ds:team.concat([['تكبير','zoom',function(d){var e=txt(d,'تكبير');if(e)e.click()}],['حفظ الصورة','save',function(d){var e=txt(d,'حفظ الصورة');if(e)e.click()}]]),
+ bx:[['الفيديوهات','video',hit('.pk')],['نسخ الكل','copy',hit('.m')],['إعادة الفاشلة','retry',function(d){var e=txt(d,'إعادة الفاشلة');if(e)e.click()}]],
+ hsd:[['للأعلى','up',function(d){d.scrollTop=0}]]
+};
+function fill(d){
+  dock.querySelectorAll('.cx').forEach(function(b){b.remove()});
+  (d&&MENU[d.id]||[]).forEach(function(m){
+    var b=document.createElement('button');b.type='button';b.className='cx';
+    b.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+I[m[1]]+'"/></svg></span>'+m[0];
+    b.onclick=function(e){e.stopPropagation();m[2](d)};dock.appendChild(b);
+  });
+}
+function top_(){return stack[stack.length-1]}
+function place(){
+  stack=stack.filter(function(d){return d.open});
+  document.querySelectorAll('dialog[open]').forEach(function(d){if(d.matches(FULL)&&stack.indexOf(d)<0)stack.push(d)});
+  var host=document.body.classList.contains('locked')?document.body:(top_()||document.body);
+  if(dock.parentNode!==host){
+    fill(host===document.body?null:host);
+    if(dock.matches('[popover]:popover-open'))dock.hidePopover();
+    dock.removeAttribute('popover');host.appendChild(dock);
+    if(host!==document.body&&dock.showPopover){dock.setAttribute('popover','manual');dock.showPopover()}
+  }
+  back.disabled=!top_()&&!document.body.classList.contains('rules');
+}
+new MutationObserver(place).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['open','class']});
+back.onclick=function(e){
+  e.stopPropagation();
+  var d=top_();
+  if(d){
+    var o=d.querySelectorAll('details[open]');
+    if(o.length)o[o.length-1].open=false;else d.close();
+  }else if(document.body.classList.contains('rules')){
+    var s=dock.querySelector('button.rk');if(s)s.click();
+  }
+  place();
+};
+place();
+})();
+</script>
 </body>
 </html>
