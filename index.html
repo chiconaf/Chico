@@ -506,14 +506,21 @@ async function saveFile(filename,blob){
  let dl=null;try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch(e){}
  try{if(dl)await dl.save({filename,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click()}return true}catch(e){msg('لم يتم حفظ الملف');return false}}
 // pad a PNG to an exact size with a private chunk that viewers ignore
-async function padPng(b,note='',target=5*1048576){const extra=target-b.size-12;if(extra<0)return b;
- const u=new Uint8Array(await b.arrayBuffer()),c=new Uint8Array(extra+12),v=new DataView(c.buffer);v.setUint32(0,extra);c.set([112,97,68,100],4);const meta=new TextEncoder().encode(note);if(meta.length<=extra)c.set(meta,8);
+async function padPng(b,note='',target=5*1048576){let left=target-b.size;if(left<12)return b;
  const T=new Uint32Array(256).map((_,n)=>{let k=n;for(let i=0;i<8;i++)k=k&1?0xedb88320^(k>>>1):k>>>1;return k});
- let r=0xffffffff;for(let i=4;i<extra+8;i++)r=T[(r^c[i])&255]^(r>>>8);v.setUint32(extra+8,(r^0xffffffff)>>>0);
- return new Blob([u.subarray(0,u.length-12),c,u.subarray(u.length-12)],{type:'image/png'})}
-async function packPng(c,note,target=5*1048576){const blob=c=>c.convertToBlob?c.convertToBlob({type:'image/png'}):new Promise(r=>c.toBlob(r,'image/png')),MAX=target-12;
- let out=c,f=1,b=await blob(c);
- while(b&&b.size>MAX){f*=Math.sqrt(MAX*.95/b.size);const w=Math.round(c.width*f),h=Math.round(c.height*f);out=typeof document=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});const q=out.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,w,h);b=await blob(out)}
+ const chunk=(size,text)=>{const c=new Uint8Array(size),v=new DataView(c.buffer),len=size-12;v.setUint32(0,len);c.set([112,97,68,100],4);const meta=new TextEncoder().encode(text);if(meta.length<=len)c.set(meta,8);
+  let r=0xffffffff;for(let i=4;i<len+8;i++)r=T[(r^c[i])&255]^(r>>>8);v.setUint32(len+8,(r^0xffffffff)>>>0);return new Blob([c])};
+ /* نقسم الحشو إلى قطع 16 ميغا ونكرر نفس القطعة حتى لا تمتلئ الذاكرة في الأحجام الكبيرة */
+ const MAX=16*1048576,parts=[];let zero=null,text=note;
+ while(left>=12){let size=Math.min(left,MAX);if(left-size>0&&left-size<12)size-=12;
+  parts.push(!text&&size===MAX?zero||(zero=chunk(MAX,'')):chunk(size,text));text='';left-=size}
+ return new Blob([b.slice(0,b.size-12),...parts,b.slice(b.size-12)],{type:'image/png'})}
+async function packPng(c,note,target=5*1048576){const blob=c=>c.convertToBlob?c.convertToBlob({type:'image/png'}):new Promise(r=>c.toBlob(r,'image/png')),safe=c=>Promise.resolve().then(()=>blob(c)).catch(()=>null),MAX=target-12;
+ let out=c,f=1,b=await safe(c);
+ const shrink=()=>{const w=Math.round(c.width*f),h=Math.round(c.height*f);out=typeof document=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});const q=out.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,w,h);return safe(out)};
+ /* إن عجز الجهاز عن ضغط الأبعاد الكبيرة نصغرها تدريجياً */
+ while(!b&&c.width*f>4000){f*=.75;b=await shrink()}
+ while(b&&b.size>MAX){f*=Math.sqrt(MAX*.95/b.size);b=await shrink()}
  if(!b)throw 0;return padPng(b,note,target)}
 async function encodePng(o,note,target){try{const url=URL.createObjectURL(new Blob([padPng+';'+packPng+';onmessage=async e=>{try{const m=e.data.bmp,c=new OffscreenCanvas(m.width,m.height);c.getContext("2d").drawImage(m,0,0);postMessage(await packPng(c,e.data.note,e.data.target))}catch(_){postMessage(null)}}'],{type:'text/javascript'})),w=new Worker(url),bmp=await createImageBitmap(o);
   try{const b=await new Promise((ok,no)=>{const t=setTimeout(no,120000);w.onmessage=e=>{clearTimeout(t);e.data?ok(e.data):no()};w.onerror=()=>{clearTimeout(t);no()};w.postMessage({bmp,note,target},[bmp])});return b}finally{w.terminate();URL.revokeObjectURL(url)}}
@@ -525,10 +532,11 @@ const QUALITY=[
  {n:'جودة عادية',d:'مناسبة للديسكورد',mb:5,k:1.25,px:8e6},
  {n:'دقة عالية',d:'مناسبة للديسكورد، وتفاصيل أوضح',mb:7,k:1.8,px:14e6},
  {n:'دقة عالية جداً',d:'غير مناسبة للديسكورد · ترسل كملف',mb:30,k:2.8,px:32e6,file:1},
- {n:'فائقة',d:'أعلى دقة · ترسل كملف فقط',mb:100,k:4,px:64e6,file:1}];
+ {n:'فائقة',d:'دقة فائقة · ترسل كملف فقط',mb:100,k:4,px:64e6,file:1},
+ {n:'خارقة',d:'أعلى دقة وتفاصيل · ترسل كملف فقط',mb:1024,k:10,px:150e6,file:1}];
 let RESW=false,RESCB=null;
 function pickQuality(w){RESW=w===true;RESCB=typeof w==='function'?w:null;let m=document.getElementById('res');
- if(!m){m=document.createElement('dialog');m.id='res';m.dir='rtl';m.innerHTML='<h3>اختر دقة الصورة</h3>'+QUALITY.map((q,i)=>`<div class="q${q.file?' file':''}"><div><b>${q.n} · ${q.mb} ميغا</b><span>${q.d}</span></div><button type="button" data-q="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>تحميل</button></div>`).join('')+'<button type="button" class="x">إلغاء</button>';
+ if(!m){m=document.createElement('dialog');m.id='res';m.dir='rtl';m.innerHTML='<h3>اختر دقة الصورة</h3>'+QUALITY.map((q,i)=>`<div class="q${q.file?' file':''}"><div><b>${q.n} · ${q.mb<1024?q.mb+' ميغا':q.mb/1024+' غيغا'}</b><span>${q.d}</span></div><button type="button" data-q="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>تحميل</button></div>`).join('')+'<button type="button" class="x">إلغاء</button>';
   document.body.append(m);m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.close();if(b&&b.dataset.q)RESCB?RESCB(QUALITY[b.dataset.q]):exportPng(QUALITY[b.dataset.q],RESW)}}
  m.showModal()}
 /* نسخ رسالة الإحصائيات بعد حفظ الصورة */
@@ -1193,7 +1201,7 @@ async function smart(sample,file,isPdf){
 /* صورة حفظها هذا الموقع: البيانات داخلها فتُقرأ كما هي تماماً */
 async function embedded(file){
  if(file.type!=='image/png')return null;
- const t=new TextDecoder().decode(await file.arrayBuffer()),i=t.lastIndexOf('HLPR1:'),j=t.indexOf(':HLPR-END',i);
+ const t=new TextDecoder().decode(await file.slice(0,150*1048576).arrayBuffer()),i=t.lastIndexOf('HLPR1:'),j=t.indexOf(':HLPR-END',i);
  if(i<0||j<0)return null;
  try{return clean(JSON.parse(t.slice(i+6,j))).map(p=>({...p,doubt:{}}))}catch(e){return null}
 }
@@ -2247,7 +2255,9 @@ S_.groups.forEach(function(g){g.n.forEach(function(n){var r=/^Moderator\s+(.+)$/
 all.forEach(function(n){put('h',n)});return o};
 window.schedNames=function(){return [].concat.apply([],S_.week[0])};
 function local(){try{localStorage.setItem(KEY,JSON.stringify(S_));localStorage.setItem(KEY+'-h',JSON.stringify([hist,redo]))}catch(e){}}
-function commit(fn){var before=JSON.stringify(S_);fn();if(JSON.stringify(S_)===before)return;S_.week=DAYS.map(function(){return S_.week[0].map(function(s){return s.slice()})});hist.push(before);if(hist.length>40)hist.shift();redo=[];save();render()}
+/* المودريتور دائماً فوق الهيلبر داخل كل شفت، مع بقاء ترتيب أصحاب الرتبة الواحدة */
+function modsFirst(){S_.week.forEach(function(x){x.forEach(function(a){a.sort(function(p,q){return (S_.roles[q]==='m')-(S_.roles[p]==='m')})})})}
+function commit(fn){var before=JSON.stringify(S_);fn();modsFirst();if(JSON.stringify(S_)===before)return;S_.week=DAYS.map(function(){return S_.week[0].map(function(s){return s.slice()})});hist.push(before);if(hist.length>40)hist.shift();redo=[];save();render()}
 function save(){local();if(ref)ref.set({v:JSON.stringify(S_)}).catch(function(){status('تعذر الحفظ في الموقع التعديل محفوظ في هذا الجهاز')})}
 /* حفظ مشترك إن كان الموقع يوفره */
 (async function(){try{var db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;ref=db.doc('board/admins2');
@@ -2266,7 +2276,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp
 function status(t){note=t;var e=d.querySelector('.hd small');if(e)e.textContent=t}
 function chip(n,c,attr){return '<span class="chip" style="--c:'+c+'" '+attr+(ed?' tabindex="0" role="button"':'')+'>'+(ed?'<span class="grip" aria-label="سحب">⠿</span>':'')+esc(n)+'</span>'}
 function cell(dy,s){return '<div class="chips" data-drop="s" data-d="'+dy+'" data-s="'+s+'">'+S_.week[dy][s].map(function(n,i){return chip(n,COL[S_.roles[n]||'h'],'data-d="'+dy+'" data-s="'+s+'" data-i="'+i+'"')}).join('')+(ed?'<button type="button" class="add" data-add="s" data-d="'+dy+'" data-s="'+s+'">＋</button>':S_.week[dy][s].length?'':'<span class="empty">—</span>')+'</div>'}
-function render(){
+function render(){modsFirst();
 var m=d.querySelector('.main-a'),y=m?m.scrollTop:0,now=gmt3();
 d.classList.toggle('ed',ed);
 var lk=S_.look||{},light=document.body.classList.contains('light');COL.h=lk.h||'#4f9d45';COL.m=lk.m||'#7c63c4';
@@ -2310,7 +2320,7 @@ ask('تعديل العضو',names()+field('nm','الاسم',n)+select('rl','ال
 if(rl==='m')S_.roles[nn]='m';else delete S_.roles[nn];
 if(ts!==s||(!all&&td!==dy)){var k=S_.week[dy][s].indexOf(nn);if(k>=0)move(dy,s,k,td,ts,null,all)}})},'main'],
 ['حذف',function(){var all=V('all');commit(function(){if(all)S_.week.forEach(function(x){x[s]=x[s].filter(function(v){return v!==n})});else S_.week[dy][s].splice(i,1)})},'bad'],['إلغاء']]);
-var step=function(k){var j=i+k;if(j<0||j>=S_.week[dy][s].length)return;var all=V('all');commit(function(){(all?[0,1,2,3,4,5,6]:[dy]).forEach(function(x){var a=S_.week[x][s],p=all?a.indexOf(n):i,q=p+k;if(p<0||q<0||q>=a.length)return;var t=a[p];a[p]=a[q];a[q]=t})});sh.close();editShift(dy,s,j)};
+var step=function(k){var j=i+k;if(j<0||j>=S_.week[dy][s].length||(S_.roles[S_.week[dy][s][j]]==='m')!==(S_.roles[n]==='m'))return;var all=V('all');commit(function(){(all?[0,1,2,3,4,5,6]:[dy]).forEach(function(x){var a=S_.week[x][s],p=all?a.indexOf(n):i,q=p+k;if(p<0||q<0||q>=a.length)return;var t=a[p];a[p]=a[q];a[q]=t})});sh.close();editShift(dy,s,j)};
 sh.querySelector('#pv').onclick=function(){step(-1)};sh.querySelector('#nx').onclick=function(){step(1)}}
 function addShift(dy,s){ask('إضافة إلى '+sn(s),names()+field('nm','الاسم')+select('rl','الرتبة',ROLES,'h')+ALL,[['إضافة',function(){var n=V('nm');if(!n)return false;var all=V('all'),rl=V('rl');
 var chosen=sh.querySelector('#rl').dataset.touched;commit(function(){(all?[0,1,2,3,4,5,6]:[dy]).forEach(function(x){if(S_.week[x][s].indexOf(n)<0)S_.week[x][s].push(n)});if(chosen){if(rl==='m')S_.roles[n]='m';else delete S_.roles[n]}})},'main'],['إلغاء']]);
@@ -2357,7 +2367,7 @@ paint();cp.showModal();cp.querySelector('.ok').focus({preventScroll:true})}
 function pale(c){var n=parseInt(c.slice(1,7),16);return (n>>16)*.299+(n>>8&255)*.587+(n&255)*.114>200}
 /* صورة الجدول الأسبوعي الثابت؛ hits مناطق الضغط */
 var hits=[];
-function sheet(k,live){if(design==='classic')return classic(k);
+function sheet(k,live){modsFirst();if(design==='classic')return classic(k);
 /* الحديث: نفس قياس الرسمي تماما */
 var ref=classic(1),RW=ref.width,RH=ref.height;
 var P=28,G=12,PER=6,lk=S_.look||{},dk=!document.body.classList.contains('light'),F='EM,AS,system-ui,sans-serif';
@@ -2442,7 +2452,7 @@ y+=h+6});
 c.W=W;return c}
 var PXCAP=16e6,saving=false;
 function picture(q){if(saving)return;saving=true;status('يرجى الانتظار… جاري إنشاء الصورة');
-setTimeout(async function(){try{var o=null,k={5:2.5,7:3,30:4.5,100:6}[q.mb];
+setTimeout(async function(){try{var o=null,k={5:2.5,7:3,30:4.5,100:6,1024:10}[q.mb];
 /* إن لم تكف ذاكرة الجهاز نخفض الأبعاد */
 for(var f=1;!o&&f>.25;f*=.7){try{PXCAP=q.px*f;var c=sheet(k*f);if(c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data[3])o=c}catch(e){}finally{PXCAP=16e6}}
 if(!o)throw 0;
@@ -2655,7 +2665,7 @@ var SC=1,saving=false;
 function render_(k,px){var sc=c,sx=x,o=document.createElement('canvas');k=Math.min(k,Math.sqrt(px/(1080*c.height)));
 try{c=o;x=o.getContext('2d');SC=k;still=true;draw();return o}finally{c=sc;x=sx;SC=1;still=false}}
 function picture(q){if(saving)return;saving=true;msg.textContent='يرجى الانتظار… جاري إنشاء الصورة';
-setTimeout(async function(){try{var o=null,k={5:2.5,7:3,30:4.5,100:6}[q.mb],name='discord-'+R[S.r][0]+'-'+q.mb+'MB.png';
+setTimeout(async function(){try{var o=null,k={5:2.5,7:3,30:4.5,100:6,1024:10}[q.mb],name='discord-'+R[S.r][0]+'-'+q.mb+'MB.png';
 /* إن لم تكف ذاكرة الجهاز نخفض الأبعاد */
 for(var f=1;!o&&f>.25;f*=.7){try{var t=render_(k*f,q.px*f);if(t.getContext('2d').getImageData(t.width>>1,t.height>>1,1,1).data[3])o=t}catch(e){}}
 if(!o)throw 0;
