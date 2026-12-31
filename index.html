@@ -2220,9 +2220,9 @@ var DAYS=['الاثنين','الثلاثاء','الأربعاء','الخميس',
 var two=function(n){return (n<10?'0':'')+n},time=function(i){return two(i*2)+':00 – '+two((i*2+2)%24)+':00'},red=function(i){return i>=2&&i<=4};
 var COL={h:'#6aa84f',m:'#8e7cc3'};
 function original(){
-var day=['Ozoris,Ziad,Mora,Enzo','Nyra,dallas,Shebo,Mely','Basra,Hagar,Naya','Bilal,Latcha,Harex,PAPAY','Filah,MG','Mot,Syr','semsem','Syria,malaak,August,JAX','Nabil,October,Good,Draken','sara,Zen,Franjo,Paris','Saloom,youppi,Lyra,dior','Yuta,Professor,Bobad,Abosqr'].map(function(r){return r.split(',')});
-var roles={};['Ozoris','Nyra','Basra','Bilal','semsem','Syria','Nabil','sara','Saloom','Yuta','Abosqr'].forEach(function(n){roles[n]='m'});
-return {week:DAYS.map(function(){return day.map(function(s){return s.slice()})}),roles:roles,groups:[
+var day='Nyra,Ziad,Yahiia,Enzo|Grmacha,dallas,Shebo,Mely|Basra,Raiden,Hagar,Naya|Bilal,Latcha,Mujtaba,PAPAY|Deval,MG|Mot,Syr,Diegg,Hedhed|semsem,Panther,Yujin,Elagnaby|Syria,Farzen,Vniex,Ghiath|Good,October,Amr,Maxx|sara,Zen,Franjo,Paris|Saloom,Lyra,dior|Yuta,Zezo,Bobad,Abosqr'.split('|').map(function(r){return r.split(',')});
+var roles={};['Nyra','Grmacha','Basra','Bilal','semsem','Syria','Good','sara','Saloom','Yuta','Abosqr'].forEach(function(n){roles[n]='m'});
+return {sv:2,week:DAYS.map(function(){return day.map(function(s){return s.slice()})}),roles:roles,groups:[
 {t:'Administrators',c:'#e69138',n:['Tima','Diva','Ram']},{t:'Responsible',c:'#cc0000',n:['Yujiro']},
 {t:'Event Team',c:'#9900ff',n:[]},{t:'Supervisor',c:'#3d85c6',n:['Yuta','semsem','Ozoris']}]}}
 var KEY='chico-admin-v2';
@@ -2231,7 +2231,8 @@ var S_=original(),hist=[],redo=[],ref=null;
 try{var hh=JSON.parse(localStorage.getItem(KEY+'-h'));if(hh){hist=hh[0]||[];redo=hh[1]||[]}}catch(e){}
 try{var o=JSON.parse(localStorage.getItem(KEY));if(valid(o))S_=o}catch(e){}
 var EVENT=['Administrator Diva','Moderator Bilal','Moderator Sara','Moderator Yuta','Helper Dior','Helper Good'],SUPER=['Administrator Nabil','Moderator Sloom','Moderator Ozoris'];
-function fixTeams(o){if(o.gv>=3)return o;o.groups.forEach(function(g){if(o.gv!==2){if(g.t==='Event Team')g.n=EVENT.slice();if(g.t==='Supervisor')g.n=SUPER.slice()}
+function fixTeams(o){if(o.sv!==2){var f=original();o.week=f.week;o.roles=f.roles;o.sv=2}
+if(o.gv>=3)return o;o.groups.forEach(function(g){if(o.gv!==2){if(g.t==='Event Team')g.n=EVENT.slice();if(g.t==='Supervisor')g.n=SUPER.slice()}
 if(g.t==='Administrators')g.n=g.n.filter(function(n){return !/abo ?sa?qe?r|[أا]بو ?صقر/i.test(n)})});o.gv=3;return o}
 function rc(n,def){return /^Moderator /i.test(n)?COL.m:/^Helper /i.test(n)?COL.h:/^Administrator /i.test(n)?'#e69138':def}
 fixTeams(S_);
