@@ -1385,9 +1385,9 @@ document.addEventListener('change',async e=>{const pick=e.target,go=document.get
     if(!(p.tiger===true||raw.includes('🐅'))||(rank&&rank[0].toLowerCase()!==role)){skipped++;return}
     name=roster.find(x=>key(x)===key(name))||best(name,roster,.8)||name;
     found.set(key(name),{name,t:dsNum(p.t,1e6),w:dsNum(p.w,1e5),s:dsNum(p.s,5)})}));
-   if(!found.size){window.dsApi.say('لم أجد أسماء بعدها 🐅 من هذا القسم');return}
+   if(!found.size){const why=skipped?'قرأت '+skipped+' اسم لكن لا يوجد بينها اسم بعده 🐅 من قسم '+window.dsApi.role()[1]:'لم أجد أي أسماء في الصورة';window.dsApi.say(why);alert(why);return}
    window.dsApi.apply([...found.values()],(skipped?' — تم تجاهل '+skipped:'')+(failed?' — تعذرت قراءة '+failed+' صورة':''));
-  }catch(e){if(e.code==='no_key'||e.code==='gem_key'){window.dsApi.say('أدخل مفتاح Gemini ثم أعد الاستيراد');keyBox()}else window.dsApi.say(WHY[e.code]||'تعذرت قراءة الصورة')}
+  }catch(e){if(e.code==='no_key'||e.code==='gem_key'){window.dsApi.say('أدخل مفتاح Gemini ثم أعد الاستيراد');keyBox()}else{const why=(WHY[e.code]||'تعذرت قراءة الصورة')+'\n\n'+(e.info||e.code||e.message||'');window.dsApi.say(WHY[e.code]||'تعذرت قراءة الصورة');alert(why)}}
   finally{go.disabled=false}
 });
 input.onchange=async()=>{
