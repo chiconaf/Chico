@@ -2230,8 +2230,12 @@ function valid(o){return o&&Array.isArray(o.week)&&o.week.length===7&&o.week.eve
 var S_=original(),hist=[],redo=[],ref=null;
 try{var hh=JSON.parse(localStorage.getItem(KEY+'-h'));if(hh){hist=hh[0]||[];redo=hh[1]||[]}}catch(e){}
 try{var o=JSON.parse(localStorage.getItem(KEY));if(valid(o))S_=o}catch(e){}
-var EVENT=['Administrator Diva','Moderator Bilal','Moderator Sara','Moderator Yuta','Helper Dior','Helper Good'],SUPER=['Administrator Nabil','Moderator Sloom','Moderator Ozoris'];
+var EVENT=['Administrator Diva','Moderator Bilal','Moderator Sara','Moderator Yuta','Moderator Dior','Moderator Good'],SUPER=['Moderator October','Moderator Sloom','Moderator Ozoris'];
 function fixTeams(o){if(o.sv!==2){var f=original();o.week=f.week;o.roles=f.roles;o.sv=2}
+if(!o.ad1){o.groups.forEach(function(g){if(g.t==='Administrators')['Nabil','Ozoris'].forEach(function(n){if(g.n.indexOf(n)<0)g.n.push(n)})});o.ad1=1}
+if(!o.md1){o.roles.October='m';o.roles.Zen='m';o.md1=1}
+if(!o.md2){o.groups.forEach(function(g){if(g.t==='Event Team')g.n=g.n.map(function(n){return n.replace(/^Helper (Dior|Good)$/i,'Moderator $1')})});o.roles.dior='m';o.md2=1}
+if(!o.sp1){o.groups.forEach(function(g){if(g.t==='Supervisor')g.n=g.n.map(function(n){return /nabil/i.test(n)?'Moderator October':n})});o.sp1=1}
 if(o.gv>=3)return o;o.groups.forEach(function(g){if(o.gv!==2){if(g.t==='Event Team')g.n=EVENT.slice();if(g.t==='Supervisor')g.n=SUPER.slice()}
 if(g.t==='Administrators')g.n=g.n.filter(function(n){return !/abo ?sa?qe?r|[أا]بو ?صقر/i.test(n)})});o.gv=3;return o}
 function rc(n,def){return /^Moderator /i.test(n)?COL.m:/^Helper /i.test(n)?COL.h:/^Administrator /i.test(n)?'#e69138':def}
