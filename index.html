@@ -532,11 +532,12 @@ function pickQuality(w){RESW=w===true;RESCB=typeof w==='function'?w:null;let m=d
   document.body.append(m);m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.close();if(b&&b.dataset.q)RESCB?RESCB(QUALITY[b.dataset.q]):exportPng(QUALITY[b.dataset.q],RESW)}}
  m.showModal()}
 /* نسخ رسالة الإحصائيات بعد حفظ الصورة */
+const who=n=>/^moderator\s/i.test(n)?n:'Helper '+n;
 function report(now){const two=n=>String(n).padStart(2,'0'),h=now.getHours();
- const top=S.data[S.day].filter(p=>p.t>0).sort((a,b)=>b.t-a.t).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+p.t+' تذكرة');
+ const top=S.data[S.day].filter(p=>p.t>0).sort((a,b)=>b.t-a.t).slice(0,3).map((p,i)=>(i+1)+'. '+who(p.name)+': '+p.t+' تذكرة');
  const mins=p=>p.d*1440+p.h*60+p.m;
- const hours=S.data[S.day].filter(p=>mins(p)>0).sort((a,b)=>mins(b)-mins(a)).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+Math.floor(mins(p)/60)+' ساعة');
- const rated=S.data[S.day].filter(p=>p.t>=50&&p.r!=null).sort((a,b)=>b.r-a.r||b.t-a.t).slice(0,3).map((p,i)=>(i+1)+'. Helper '+p.name+': '+p.r.toFixed(2)+' ('+p.t+' تذكرة)');
+ const hours=S.data[S.day].filter(p=>mins(p)>0).sort((a,b)=>mins(b)-mins(a)).slice(0,3).map((p,i)=>(i+1)+'. '+who(p.name)+': '+Math.floor(mins(p)/60)+' ساعة');
+ const rated=S.data[S.day].filter(p=>p.t>=50&&p.r!=null).sort((a,b)=>b.r-a.r||b.t-a.t).slice(0,3).map((p,i)=>(i+1)+'. '+who(p.name)+': '+p.r.toFixed(2)+' ('+p.t+' تذكرة)');
  return ['# إحصائيات||  <:OneState:1501316193896890582> ','',
  'إليكم إحصائيات اليوم التي تعكس جهودكم ومستوى إنجازكم خلال فترة العمل، ونقدر كل ما تقدمونه من وقت واهتمام في سبيل تقديم أفضل تجربة دعم للاعبين.','',
  '- التاريخ :  '+now.getFullYear()+'/'+two(now.getMonth()+1)+'/'+two(now.getDate()),
@@ -553,7 +554,7 @@ const DISCORD='https://discord.com/channels/1484227918556168243/1547334137793486
 const DISCORD_WARN='https://discord.com/channels/1484227918556168243/1547570953364578314';
 function goDiscord(DISCORD_URL){location.href=/android/i.test(navigator.userAgent)?'intent://'+DISCORD_URL.slice(8)+'#Intent;scheme=https;package=com.discord;S.browser_fallback_url='+encodeURIComponent(DISCORD_URL)+';end':DISCORD_URL}
 /* رسالة إنذار التقييم: من الأقل تقييماً إلى الأعلى */
-const warnReport=()=>[...low().sort((a,b)=>a.r-b.r).map(p=>{const n=need(p);return '- Helper '+p.name+': '+p.r.toFixed(2)+(n?'\nتحتاج '+n+' تكت بتقييم 5 للوصول إلى '+S.target.toFixed(2):'')}),'','-# يرجى منكم رفع التقييم بأسرع وقت ممكن'].join('\n');
+const warnReport=()=>[...low().sort((a,b)=>a.r-b.r).map(p=>{const n=need(p);return '- '+who(p.name)+': '+p.r.toFixed(2)+(n?'\nتحتاج '+n+' تكت بتقييم 5 للوصول إلى '+S.target.toFixed(2):'')}),'','-# يرجى منكم رفع التقييم بأسرع وقت ممكن'].join('\n');
 function askDiscord(file,warn){const text=warn?warnReport():report(new Date());document.getElementById('dsc')?.remove();
  const m=document.createElement('dialog');m.id='dsc';m.dir='rtl';
  m.innerHTML='<h3>'+(warn?'رسالة الإنذار جاهزة':'رسالة الإحصائيات جاهزة')+'</h3><p class="hint">انسخها وأرسلها مع الصورة المحفوظة.</p><textarea readonly rows="8" style="width:100%;box-sizing:border-box;unicode-bidi:plaintext;text-align:start"></textarea><div class="bar" style="margin-top:10px"><button type="button" class="main">📋 نسخ الرسالة</button><button type="button">إغلاق</button></div>';
@@ -2861,9 +2862,9 @@ d.querySelector('.main-a').scrollTop=0;if(document.fonts)document.fonts.load('80
   }
 function fromAI(o){
   if(!o)return null;
-  var nick=String(o.nickname||'').trim(),m=/^(helper)(?![a-z])[\s_.\-|:]*(\S+)/i.exec(nick);
+  var nick=String(o.nickname||'').trim(),m=/^(helper|moderator)(?![a-z])[\s_.\-|:]*(\S+)/i.exec(nick);
    if(!m)return/\s/.test(nick)?{skip:nick}:null;
-  var name=m[2].charAt(0).toUpperCase()+m[2].slice(1);
+  var name=m[2].charAt(0).toUpperCase()+m[2].slice(1);if(m[1].toLowerCase()==='moderator')name='Moderator '+name;
   var lw=/^(?:(\d+)\.)?(\d{1,2}):(\d{2}):(\d{2})/.exec(String(o.last_week_time||'').trim());
   var rt=readRating(o.weekly_rating);
   return{name:name,flags:o.flagged==null?'':+o.flagged,rating:rt,tickets:o.weekly_count==null?'':+o.weekly_count,h:lw?(lw[1]?+lw[1]:0)*24+ +lw[2]:'',m:lw?+lw[3]:''};
@@ -2983,7 +2984,7 @@ function fromAI(o){
   function take(o,i){
    var r=fromAI(o);
    if(!r){lost++;if(!files[i].video)notes.push('صورة '+(i+1)+': لم أجد اسم اللاعب')}
-   else if(r.skip)notes.push('تم تجاهل «'+r.skip+'» (ليس Helper)');
+   else if(r.skip)notes.push('تم تجاهل «'+r.skip+'» (ليس Helper أو Moderator)');
    else{
     read[r.name.toLowerCase()]=1;
     if(r.tickets===''||r.rating===''||r.flags===''||r.h==='')notes.push(r.name+': بعض القيم ناقصة');
