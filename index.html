@@ -449,7 +449,7 @@ function draw(){
   box(65,y,1529,53,18,m?m+'22':i%2?'#ffffff0b':'#ffffff06',m?m+'55':null,1.5);
   if(m){box(72,y+10,5,33,2,m)}
   box(83,y+6,42,42,11,m?m+'22':'#ffffff0c',m||'#4a546a',1.5);txt(String(i+1),104,c+1,i>8?23:25,900,m||'#dfe3ec');
-  txt(p.name.replace(/^moderator\s+/i,''),166,c,32,800,'#e4e7ef','left',195);
+  txt(p.name.replace(/^moderator\s+/i,''),166,c,32,800,/^moderator\s/i.test(p.name)?(S.theme=='light'?'#7c3aed':'#b794ff'):(S.theme=='light'?'#15803d':'#5ee08a'),'left',195);
   x.strokeStyle=C('#6d778c');x.lineWidth=2.5;x.beginPath();x.arc(365,c,10,0,7);x.moveTo(365,c-5);x.lineTo(365,c);x.lineTo(370,c+2);x.stroke();
   NUM.push(N=>txt(dur({d:0,h:0,m:N[p.id].m}),390,c+1,27,500,'#8d96aa','left'));
   NUM.push(N=>txt(N[p.id].t.toLocaleString('en'),690,c-1,48,900,m||'#fff'));
