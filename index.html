@@ -415,7 +415,7 @@ function draw(){
  x.save();x.beginPath();x.arc(138,138,62,0,7);x.fillStyle=C('#1b2233');x.fill();x.clip();x.clearRect(76,76,124,124);
  if(logoImg){const k=Math.max(124/logoImg.width,124/logoImg.height);x.drawImage(logoImg,138-logoImg.width*k/2,138-logoImg.height*k/2,logoImg.width*k,logoImg.height*k)}else txt('★',138,140,64,900,acc()[1]);
  x.restore();x.beginPath();x.arc(138,138,62,0,7);x.strokeStyle=orange(.6);x.lineWidth=3;x.stroke();
- txt(WARN?'إنذار الـ Helper':S.title,524.5,140,64,900,'#dfe3ec','center',593);
+ txt((WARN?'إنذار الـ Helper':S.title).replace('Helper',isMod()?'Moderator':'Helper'),524.5,140,64,900,'#dfe3ec','center',593);
  box(849,103,721,71,30,'rgba(12,17,28,.8)',orange(.75));
  DAYS.forEach((d,i)=>{const X=[1513,1411,1310,1208,1107,1005,904][i];if(i==S.day){box(X-47,109,95,59,28,acc()[1],acc()[2])}txt(d,X,139,24,800,i==S.day?(['#c9ced6','#e8a598'].includes(acc()[1])?'#23262d':'#fefefe'):'#c3c9d6')});
  if(glassy())[1414,1024,634,244].forEach(X=>box(X-182,234,364,138,26,'#ffffff0b'));else{x.fillStyle=C('#ffffff14');x.fillRect(90,224,1480,2);[439,829,1219].forEach(X=>x.fillRect(X,258,2,100))}
@@ -426,7 +426,7 @@ function draw(){
  [[1414,'إجمالي الفلاغ','⚑'],
   [1024,'إجمالي التذاكر','▤'],
   [634,'إجمالي المدة','◷'],
-  [244,'عدد الهيلبرز','☻']].forEach(([X,l,ic])=>{
+  [244,isMod()?'عدد المودريتورز':'عدد الهيلبرز','☻']].forEach(([X,l,ic])=>{
    x.font='700 24px AS';const w=x.measureText(l).width,s=X-(w+70)/2;
    txt(l,s+w,274,24,700,'#8d96aa','right');icon(ic,s+w+44,270);
   });
@@ -439,7 +439,7 @@ function draw(){
  box(50,385,1559,tableH,28,'rgba(17,23,38,.92)',orange(.75));
  x.fillStyle=C('#ffffff0a');x.beginPath();x.roundRect(52,387,1555,65,[26,26,0,0]);x.fill();
  if(logoImg&&!glassy()){tigerArt(385,tableH)}
-  txt('#',104,421,26,800,'#8d96aa');txt('الهيلبر',166,421,25,700,'#8d96aa','left');
+  txt('#',104,421,26,800,'#8d96aa');txt(isMod()?'المودريتور':'الهيلبر',166,421,25,700,'#8d96aa','left');
  COLS.forEach(([,l,X,k])=>{const on=!WARN&&S.sort==k;txt(WARN&&k=='r'?'التقييم الحالي':l,X,420,on?31:25,on?900:700,on?'#e9d9a0':'#8d96aa');if(on){x.fillStyle=C('#b9a66d');x.fillRect(X-32,441,64,4)}});
  txt(WARN?'التقييم المطلوب':'تذاكر 5 نجوم لهدف '+S.target.toFixed(2),1367,421,25,700,'#8d96aa');
  if(!L.length)txt(WARN?'لا يوجد من تقييمه أقل من '+S.target.toFixed(2):'لا توجد أسماء لهذا اليوم',830,488,28,700,'#8d96aa');
@@ -533,6 +533,7 @@ function pickQuality(w){RESW=w===true;RESCB=typeof w==='function'?w:null;let m=d
  m.showModal()}
 /* نسخ رسالة الإحصائيات بعد حفظ الصورة */
 const who=n=>/^moderator\s/i.test(n)?n:'Helper '+n;
+function isMod(){const a=S.data[S.day]||[];return a.filter(p=>/^moderator\s/i.test(p.name)).length*2>a.length}
 function report(now){const two=n=>String(n).padStart(2,'0'),h=now.getHours();
  const top=S.data[S.day].filter(p=>p.t>0).sort((a,b)=>b.t-a.t).slice(0,3).map((p,i)=>(i+1)+'. '+who(p.name)+': '+p.t+' تذكرة');
  const mins=p=>p.d*1440+p.h*60+p.m;
