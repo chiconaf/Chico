@@ -449,7 +449,7 @@ function draw(){
   box(65,y,1529,53,18,m?m+'22':i%2?'#ffffff0b':'#ffffff06',m?m+'55':null,1.5);
   if(m){box(72,y+10,5,33,2,m)}
   box(83,y+6,42,42,11,m?m+'22':'#ffffff0c',m||'#4a546a',1.5);txt(String(i+1),104,c+1,i>8?23:25,900,m||'#dfe3ec');
-  txt(p.name.replace(/^moderator\s+/i,''),166,c,32,800,/^moderator\s/i.test(p.name)?(S.theme=='light'?'#7c3aed':'#b794ff'):(S.theme=='light'?'#15803d':'#5ee08a'),'left',195);
+  txt(p.name.replace(/^moderator\s+/i,''),166,c,32,800,team()!='x'?'#e4e7ef':/^moderator\s/i.test(p.name)?(S.theme=='light'?'#7c3aed':'#b794ff'):(S.theme=='light'?'#15803d':'#5ee08a'),'left',195);
   x.strokeStyle=C('#6d778c');x.lineWidth=2.5;x.beginPath();x.arc(365,c,10,0,7);x.moveTo(365,c-5);x.lineTo(365,c);x.lineTo(370,c+2);x.stroke();
   NUM.push(N=>txt(dur({d:0,h:0,m:N[p.id].m}),390,c+1,27,500,'#8d96aa','left'));
   NUM.push(N=>txt(N[p.id].t.toLocaleString('en'),690,c-1,48,900,m||'#fff'));
@@ -515,6 +515,7 @@ async function packPng(c,note,target=5*1048576){const blob=c=>c.convertToBlob?c.
  let out=c,f=1,b=await blob(c);
  while(b&&b.size>MAX){f*=Math.sqrt(MAX*.95/b.size);const w=Math.round(c.width*f),h=Math.round(c.height*f);out=typeof document=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});const q=out.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,w,h);b=await blob(out)}
  if(!b)throw 0;return padPng(b,note,target)}
+function fit34(o){if(o.height*3<=o.width*4)return o;const c=document.createElement('canvas'),g=c.getContext('2d');c.height=1440;c.width=Math.round(o.width*1440/o.height);g.imageSmoothingQuality='high';g.drawImage(o,0,0,c.width,c.height);return c}
 async function encodePng(o,note,target){try{const url=URL.createObjectURL(new Blob([padPng+';'+packPng+';onmessage=async e=>{try{const m=e.data.bmp,c=new OffscreenCanvas(m.width,m.height);c.getContext("2d").drawImage(m,0,0);postMessage(await packPng(c,e.data.note,e.data.target))}catch(_){postMessage(null)}}'],{type:'text/javascript'})),w=new Worker(url),bmp=await createImageBitmap(o);
   try{const b=await new Promise((ok,no)=>{const t=setTimeout(no,120000);w.onmessage=e=>{clearTimeout(t);e.data?ok(e.data):no()};w.onerror=()=>{clearTimeout(t);no()};w.postMessage({bmp,note,target},[bmp])});return b}finally{w.terminate();URL.revokeObjectURL(url)}}
  catch(e){return packPng(o,note,target)}}
@@ -573,7 +574,7 @@ function exportPng(q,warn){if(act.busy)return;act.busy=true;savedToast('يرجى
     if(g.getImageData(c.width>>1,c.height>>1,1,1).data[3])o=c}catch(e){}finally{cv=sv;x=sx;EX=null;WARN=false}}
   draw();
   if(!o)throw 0;
-  const png=await encodePng(o,note,q.mb*1048576);if(await showPng(name,png))askDiscord(new File([png],name,{type:'image/png'}),warn);if(!warn){const m=document.getElementById('dsc');if(m&&m.open)m.addEventListener('close',()=>setTimeout(showTip,600),{once:true});else if(document.getElementById('saved'))setTimeout(showTip,3500)}}catch(e){document.getElementById('saved')?.remove();msg('تعذر إنشاء الصورة، جرّب دقة أقل')}finally{act.busy=false}},450)}
+  const png=await encodePng(fit34(o),note,q.mb*1048576);if(await showPng(name,png))askDiscord(new File([png],name,{type:'image/png'}),warn);if(!warn){const m=document.getElementById('dsc');if(m&&m.open)m.addEventListener('close',()=>setTimeout(showTip,600),{once:true});else if(document.getElementById('saved'))setTimeout(showTip,3500)}}catch(e){document.getElementById('saved')?.remove();msg('تعذر إنشاء الصورة، جرّب دقة أقل')}finally{act.busy=false}},450)}
 const act={
  theme:()=>{S.theme=S.theme=='light'?'dark':'light';save();render()},
  undo,
@@ -3058,7 +3059,7 @@ function fromAI(o){
     var o=null;
     for(var f=1;!o&&f>.2;f*=.7){var sv=cv,sx=x;try{var c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});cv=c;x=g;EX={k:q.k*f,px:q.px*f};WARN=warn;withHelpers(window.draw);if(g.getImageData(c.width>>1,c.height>>1,1,1).data[3])o=c}catch(e){}finally{cv=sv;x=sx;EX=null;WARN=false}}
     window.draw();if(!o)throw 0;
-    var png=await encodePng(o,'',q.mb*1048576);
+    var png=await encodePng(fit34(o),'',q.mb*1048576);
     if(await showPng((warn?'helpers-warning-':'helpers-stats-')+q.mb+'MB.png',png)){
      withHelpers(function(){askDiscord(null,warn);
       if(!warn&&low().length){var b=document.createElement('button');b.type='button';b.textContent='⚠ من يحتاج تعديل تقييمه';b.style.cssText='width:100%;margin-top:8px';b.onclick=function(){document.getElementById('dsc').close();saveBoard(q,true)};document.getElementById('dsc').appendChild(b)}});
